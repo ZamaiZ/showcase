@@ -3,6 +3,11 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
+  "description": "Showcase interativo de projetos de software com galerias locais e Motion.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ZamaiZ/showcase"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -52,3 +57,4 @@
     "typescript": "^5"
   }
 }
+

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono, Inter } from "next/font/google"
 
 import { ThemeProvider } from "@/components/theme-provider"
+import { siteDescription, siteName, siteUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 import "./globals.css"
@@ -11,15 +12,27 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
-  title: "Projetos",
-  description:
-    "Seleção de projetos de software, produtos digitais e ferramentas desenvolvidos.",
+  metadataBase: siteUrl,
+  title: {
+    default: "Projetos · Showcase",
+    template: "%s · Showcase",
+  },
+  description: siteDescription,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Projetos",
-    description:
-      "Seleção de projetos de software, produtos digitais e ferramentas desenvolvidos.",
+    title: "Projetos · Showcase",
+    description: siteDescription,
     type: "website",
     locale: "pt_BR",
+    siteName,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Projetos · Showcase",
+    description: siteDescription,
   },
 }
 
@@ -46,3 +59,4 @@ export default function RootLayout({
     </html>
   )
 }
+

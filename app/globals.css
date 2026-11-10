@@ -218,16 +218,22 @@
   border: 1px solid var(--portfolio-line);
   border-radius: 50%;
   color: var(--primary);
-  font-family: var(--font-heading), sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: -0.09em;
+}
+
+.brand-mark svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke-width: 1.6;
 }
 
 .brand-mark--small {
   width: 1.8rem;
   height: 1.8rem;
-  font-size: 0.62rem;
+}
+
+.brand-mark--small svg {
+  width: 0.82rem;
+  height: 0.82rem;
 }
 
 .main-nav {
@@ -1975,3 +1981,4 @@
     transition-duration: 0.01ms !important;
   }
 }
+

@@ -2,7 +2,7 @@
 
 ## Intent
 
-Turn the existing Next.js starter into a polished, static portfolio page for Eduardo Zamai. The page is a visual index of shipped and in-progress software work; visitors are already familiar with the work, so the interface should make the projects and their screens easy to browse without persuasive copy.
+Turn the existing Next.js starter into a polished, static portfolio page. The page is a visual index of shipped and in-progress software work; visitors are already familiar with the work, so the interface should make the projects and their screens easy to browse without persuasive copy.
 
 ## Goals
 
@@ -12,6 +12,9 @@ Turn the existing Next.js starter into a polished, static portfolio page for Edu
 - Add a compact archive of eight other public projects, each with a factual one-line description and a direct repository link.
 - Use a refined, editorial visual system with clear project hierarchy, high quality spacing, responsive layouts, icons, and varied Motion choreography.
 - Keep all content local and static so the site can be deployed to Vercel without a database, API, or persistence layer.
+- Serve the root route through Vercel's Next.js adapter and pin the framework in repository configuration.
+- Add a custom, accessible 404 experience that matches the showcase and uses Motion with reduced-motion support.
+- Expose accurate crawl and machine-readable site information through robots, sitemap, `llms.txt`, metadata, and JSON-LD.
 
 ## Confirmed content scope
 
@@ -39,7 +42,7 @@ Turn the existing Next.js starter into a polished, static portfolio page for Edu
 
 - Use a warm editorial canvas with soft paper-like neutrals, deep ink, restrained evergreen/teal accents, hairline borders, and generous whitespace.
 - Use the existing Geist and Inter font setup, with a restrained serif italic accent from a system font stack for editorial contrast. Do not add font dependencies or remote image assets.
-- Start with a typographic nameplate for **Eduardo Zamai**, a plain project label, and a short format taxonomy. Do not add a job title, contact CTA, slogan, or invented bio.
+- Start with the **Showcase** title, a plain project label, and a short format taxonomy. Do not add a personal name, job title, contact CTA, slogan, or invented bio.
 - Give featured cases distinct compositions and supporting colors so the work feels curated rather than repeated as identical cards. Preserve each screenshot's native color and legibility.
 - Keep the archive compact, scannable, and secondary to the four image-led cases.
 - Provide both light and dark themes using semantic CSS tokens and a clearly labeled theme control.
@@ -47,7 +50,7 @@ Turn the existing Next.js starter into a polished, static portfolio page for Edu
 
 ## Interaction and motion
 
-- Use `motion/react` from the installed `motion` package. Keep the first screen readable immediately; use a restrained stagger for the nameplate and intro metadata.
+- Use `motion/react` from the installed `motion` package. Keep the first screen readable immediately; use a restrained stagger for the masthead and intro metadata.
 - Reveal featured projects as they enter view with varied, short opacity/transform treatments. Use hover/focus feedback for image buttons, repository links, and cards.
 - Add a two-option TAVVI version selector. Animate the version panel content on change and keep the selected state explicit.
 - Use the shadcn Base UI Dialog for the screenshot viewer. Animate its image/panel transition, provide visible close/previous/next controls, and keep keyboard focus behavior from the primitive.
@@ -60,6 +63,17 @@ Turn the existing Next.js starter into a polished, static portfolio page for Edu
 - Use semantic headings, descriptive image alternatives, accessible names for icon-only controls, visible focus styles, and keyboard-operable controls.
 - Use Next.js `Image` for the local screenshots, reserve their aspect ratios, and provide responsive `sizes` values.
 - Reflow the featured cases and archive into a single readable column on narrow screens. Keep touch targets comfortably sized and prevent horizontal overflow.
+- Keep the custom not-found page inside the root layout so its theme provider and semantic tokens apply. Provide a working home link and a direct anchor to projects.
+- Use distinct Motion entrance treatments for the 404 digits and supporting content; keep decorative movement subtle and disabled when reduced motion is requested.
+
+## Deployment and discovery
+
+- The canonical public URL is `https://showcase-five-red.vercel.app/` until a custom domain is configured.
+- `vercel.json` sets `framework` to `nextjs`; Vercel Project Settings use the Next.js Framework Preset, repository root, and default Next.js output behavior.
+- `app/robots.ts` allows public crawling and points to the canonical sitemap. `app/sitemap.ts` lists the one public page; the 404 route is excluded.
+- `public/llms.txt` describes the showcase and links to project repositories using claims already supported by the portfolio data.
+- JSON-LD describes the site as a collection of software projects and derives entries from the static portfolio data. Do not invent a named person, role, contact channel, live product URL, or unsupported capability.
+- Root metadata includes a canonical URL, Portuguese locale, concise title and description, and social metadata based on the same canonical host.
 
 ## Non-goals and constraints
 
@@ -67,9 +81,11 @@ Turn the existing Next.js starter into a polished, static portfolio page for Edu
 - No new dependencies; `motion`, shadcn Base UI, Tailwind, and Lucide are already installed.
 - No changes to the existing screenshots or source projects.
 - Follow the repository instructions: do not run Git, tests, typecheck, build, or lint. No tests will be added.
+- Do not add analytics, a database, crawler-specific allowlists, or more marketing copy as part of the deployment/SEO work.
 
 ## Implementation calls left to the builder
 
 - Use a small static TypeScript data module for featured and archived project metadata.
 - Keep the route page server-rendered and isolate Motion, theme control, version selection, and image viewer state in a client component.
 - Reuse the repository's shadcn `Button`, `Badge`, and `Dialog` primitives where they fit; compose custom editorial project layouts around them.
+

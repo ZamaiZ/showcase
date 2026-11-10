@@ -1,0 +1,26 @@
+# Showcase de projetos
+
+> Página estática em português brasileiro para consultar projetos de software e capturas das interfaces.
+
+## Página
+
+- [Projetos](https://showcase-five-red.vercel.app/): apresentação dos projetos em destaque, galeria de imagens e arquivo de projetos.
+
+## Projetos em destaque
+
+- TAVVI reúne as versões Legacy e App: https://github.com/ZamaiZ/tavvi-legacy e https://github.com/ZamaiZ/tavvi-app
+- Suite Rankup: https://github.com/ZamaiZ/suite
+- EHFI: https://github.com/ehfitech/ehfi
+- Petshop Management: https://github.com/ZamaiZ/petshop-management
+
+## Arquivo
+
+- NFC Menu: https://github.com/ZamaiZ/nfc-menu
+- Astro Boilerplate CMS: https://github.com/ZamaiZ/astro-boilerplate-cms
+- Monolithic SEO: https://github.com/ZamaiZ/monolithic-seo
+- Zamai.OS: https://github.com/ZamaiZ/zamai.os
+- MoviMundo: https://github.com/ZamaiZ/movimundo
+- Madri Paisagismo: https://github.com/ZamaiZ/madri-paisagismo-previa
+- BL Ambiental: https://github.com/ZamaiZ/bl-ambiental-previa
+- YouTube Downloader: https://github.com/ZamaiZ/yt-downloader
+
