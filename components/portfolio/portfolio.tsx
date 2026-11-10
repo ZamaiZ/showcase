@@ -692,7 +692,9 @@ export default function Portfolio() {
       )}
       <header className="site-header">
         <a className="brand-lockup" href="#top" aria-label="Projetos — início">
-          <span className="brand-mark">EZ</span>
+          <span className="brand-mark">
+            <Layers3 aria-hidden="true" />
+          </span>
           <span className="brand-name">Projetos</span>
         </a>
         <nav className="main-nav" aria-label="Navegação principal">
@@ -815,7 +817,9 @@ export default function Portfolio() {
 
       <footer className="site-footer">
         <a className="footer-brand" href="#top">
-          <span className="brand-mark brand-mark--small">EZ</span>
+          <span className="brand-mark brand-mark--small">
+            <Layers3 aria-hidden="true" />
+          </span>
           <span>Projetos</span>
         </a>
         <span className="footer-note">Projetos selecionados · 2026</span>

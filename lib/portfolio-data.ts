@@ -128,8 +128,8 @@ export const featuredProjects: FeaturedProject[] = [
       },
       {
         src: "/cases/Suite Rankup - Análise de SEO BL.png",
-        alt: "Relatório de análise de SEO para o projeto BL Ambiental",
-        label: "Análise de SEO · BL Ambiental",
+        alt: "Relatório de análise de SEO para o projeto",
+        label: "Análise de SEO · Backlink",
         width: 1359,
         height: 767,
       },
