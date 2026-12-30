@@ -1,7 +1,10 @@
 import { projects } from "@/lib/portfolio-data"
 import { brandWord, siteName } from "@/lib/site"
 
+import { SandStage } from "@/components/stage/sand-stage"
+
 import { Archive } from "./archive"
+import { ProjectsRegion } from "./project-controls"
 import { ProjectSection } from "./project-section"
 import { Rail } from "./rail"
 import { StageProvider } from "./stage-context"
@@ -20,12 +23,15 @@ export default function Portfolio() {
 
       <main>
         <h1 className="sr-only">{siteName}</h1>
-        <div id="projects" data-mode="static">
-          {projects.map((project, index) => (
-            <ProjectSection key={project.id} project={project} first={index === 0} />
-          ))}
+        <ProjectsRegion>
+          <SandStage />
+          <div className="sections">
+            {projects.map((project, index) => (
+              <ProjectSection key={project.id} project={project} first={index === 0} />
+            ))}
+          </div>
           <Rail />
-        </div>
+        </ProjectsRegion>
         <Archive />
       </main>
 

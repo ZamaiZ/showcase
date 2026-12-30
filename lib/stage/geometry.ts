@@ -6,9 +6,9 @@ export type Frame = { origin: [number, number]; axisX: [number, number]; axisY: 
 
 export const isSmall = (width: number) => width <= 820
 
-/** A área do palco; o CSS de `.screen` repete estes números. */
-export function stageBox(width: number, height: number): Box {
-  return isSmall(width)
+/** A área do palco; o CSS de `.screen` repete estes números. `small` vem da janela, que inclui a barra de rolagem. */
+export function stageBox(width: number, height: number, small = isSmall(width)): Box {
+  return small
     ? { x: 12, y: 66, width: width - 24, height: height * 0.5 - 80 }
     : { x: width * 0.34, y: 76, width: width * 0.63, height: height - 236 }
 }

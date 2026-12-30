@@ -31,7 +31,7 @@ export function useStage() {
 
 export function StageProvider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState<ProjectId>(projects[0].id)
-  const [mode, setMode] = useState<StageMode>("static")
+  const [mode, setMode] = useState<StageMode>("pending")
   const [shots, setShots] = useState<Partial<Record<ProjectId, number>>>({})
   const [inside, setInside] = useState(false)
   const [viewer, setViewer] = useState<ViewerState>(null)

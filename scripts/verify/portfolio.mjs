@@ -179,6 +179,139 @@ check("janela baixa sem sobreposição", async ({ open }) => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0)
 })
 
+const shown = (page, value) => page.waitForSelector(`[data-stage][data-shown="${value}"]`)
+const inMode = (page, mode) => page.waitForSelector(`#projects[data-mode="${mode}"]`)
+const opacity = (page, selector) => page.locator(selector).evaluate((item) => getComputedStyle(item).opacity)
+/** Brilho médio (0 a 255) do miolo da caixa de um elemento, medido na imagem da janela. */
+async function brightness(page, target) {
+  let clip = target
+  if (typeof target === "string") {
+    const box = await page.locator(target).boundingBox()
+    clip = { x: box.x + box.width * 0.25, y: box.y + box.height * 0.25, width: box.width / 2, height: box.height / 2 }
+  }
+  const png = (await page.screenshot({ clip })).toString("base64")
+  return page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")
+    context.drawImage(bitmap, 0, 0)
+    const pixels = context.getImageData(0, 0, bitmap.width, bitmap.height).data
+    let total = 0
+    for (let i = 0; i < pixels.length; i += 4) total += (pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3
+    return total / (pixels.length / 4)
+  }, png)
+}
+
+check("areia acompanha a seção", async ({ open }) => {
+  const page = await open()
+  await shown(page, "tavvi:0:flat")
+  await goTo(page, "ozma")
+  await shown(page, "ozma:0:flat")
+  await inMode(page, "sand")
+  assert.equal(await opacity(page, "#ozma .screen__desktop"), "0")
+  await page.waitForSelector('[data-stage][data-settled="true"]')
+  const light = await brightness(page, "#ozma .screen")
+  assert.ok(light > 60, `canvas escuro onde deveria estar a tela (${light.toFixed(0)})`)
+})
+
+check("rolagem é nativa", async ({ open }) => {
+  const page = await open()
+  await inMode(page, "sand")
+  await page.mouse.move(900, 450)
+  await page.mouse.wheel(0, 900)
+  await page.waitForFunction(() => scrollY > 0)
+})
+
+check("rolagem rápida forma só o último", async ({ open }) => {
+  const page = await open()
+  await shown(page, "tavvi:0:flat")
+  await page.evaluate(() => {
+    window.__shown = []
+    const stage = document.querySelector("[data-stage]")
+    new MutationObserver(() => window.__shown.push(stage.dataset.shown)).observe(stage, { attributeFilter: ["data-shown"] })
+  })
+  for (const id of ["quarto", "ozma", "casamento", "wishlist", "robo", "suite", "ehfi", "petshop"]) {
+    await goTo(page, id)
+    await page.waitForTimeout(50)
+  }
+  await shown(page, "petshop:0:flat")
+  await page.waitForSelector('[data-stage][data-settled="true"]')
+  assert.deepEqual(await page.evaluate(() => window.__shown), ["petshop:0:flat"])
+})
+
+check("link direto", async ({ open }) => {
+  const page = await open({}, "/#suite")
+  await shown(page, "suite:0:flat")
+  assert.ok(Math.abs((await page.locator("#suite").boundingBox()).y) < 2)
+})
+
+check("reservas estáticas", async ({ open }) => {
+  const still = async (page, why) => {
+    await inMode(page, "static")
+    assert.equal(await opacity(page, "#tavvi .screen__desktop"), "1", why)
+  }
+  await still(await open({ reducedMotion: "reduce" }), "movimento reduzido")
+  const noWebgl = (page) =>
+    page.addInitScript(() => {
+      const original = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+        return type === "webgl2" ? null : original.call(this, type, ...rest)
+      }
+    })
+  await still(await open({}, "/", noWebgl), "sem WebGL2")
+  const page = await open()
+  await shown(page, "tavvi:0:flat")
+  await page.evaluate(() =>
+    document.querySelector("[data-stage] canvas").getContext("webgl2").getExtension("WEBGL_lose_context").loseContext()
+  )
+  await still(page, "contexto perdido")
+})
+
+check("imagem que falha", async ({ open }) => {
+  const page = await open({}, "/", (item) => item.route("**/cases/web/ozma/musculos.webp", (route) => route.abort()))
+  await shown(page, "tavvi:0:flat")
+  await goTo(page, "ozma")
+  await page.waitForSelector('#ozma[data-failed="true"]')
+  assert.equal(await opacity(page, "#ozma .screen__desktop"), "1")
+  await goTo(page, "casamento")
+  await shown(page, "casamento:0:flat")
+  assert.equal(await opacity(page, "#casamento .screen__desktop"), "0")
+})
+
+check("janela baixa", async ({ open }) => {
+  const page = await open({ viewport: { width: 844, height: 390 } })
+  await inMode(page, "static")
+  assert.equal(await opacity(page, "#tavvi .screen__desktop"), "1")
+})
+
+check("sem erros no console", async ({ open }) => {
+  const errors = []
+  const page = await open({}, "/", (item) => {
+    item.on("pageerror", (error) => errors.push(error.message))
+    item.on("console", (message) => message.type() === "error" && errors.push(message.text()))
+  })
+  for (const id of ["tavvi", "quarto", "ozma", "casamento", "wishlist", "robo", "suite", "ehfi", "petshop"]) {
+    await goTo(page, id)
+    await shown(page, `${id}:0:flat`)
+    await page.mouse.move(700, 300)
+    await page.mouse.move(1000, 420, { steps: 4 })
+  }
+  assert.deepEqual(errors, [])
+})
+
+check("celular: a tela continua à vista enquanto o texto rola", async ({ open }) => {
+  const page = await open({ viewport: PHONE })
+  await shown(page, "tavvi:0:flat")
+  await page.waitForSelector('[data-stage][data-settled="true"]')
+  await page.locator("#tavvi").getByRole("button", { name: "Ampliar imagem: Cardápio" }).click()
+  await page.getByRole("dialog").waitFor()
+  await page.keyboard.press("Escape")
+  await page.getByRole("dialog").waitFor({ state: "hidden" })
+  await page.evaluate(() => scrollTo({ top: innerHeight * 0.45, behavior: "instant" }))
+  await page.waitForTimeout(400)
+  const light = await brightness(page, { x: 60, y: 150, width: 260, height: 140 })
+  assert.ok(light > 80, `a tela sumiu (${light.toFixed(0)})`)
+})
+
 const listening = (host) =>
   new Promise((done) => {
     const socket = net.connect({ host, port: PORT })

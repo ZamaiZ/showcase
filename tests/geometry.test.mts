@@ -41,3 +41,9 @@ test("modo estático em janela baixa, movimento reduzido ou sem WebGL2", () => {
   assert.equal(chooseMode({ ...base, reducedMotion: true }), "static")
   assert.equal(chooseMode({ ...base, webgl2: false }), "static")
 })
+
+test("o palco segue o corte de 820 px da janela, não a largura do canvas", () => {
+  // janela de 830 px com barra de rolagem: o CSS está no leiaute de computador
+  assert.equal(stageBox(813, 900, false).x, 813 * 0.34)
+  assert.equal(stageBox(813, 900).x, 12)
+})

@@ -6,6 +6,16 @@ import { useStage } from "./stage-context"
 
 const byId = (id: ProjectId) => projects.find((project) => project.id === id)!
 
+/** Área dos projetos; o modo decide se as telas vêm do palco ou das imagens. */
+export function ProjectsRegion({ children }: { children: React.ReactNode }) {
+  const { mode } = useStage()
+  return (
+    <div id="projects" data-mode={mode}>
+      {children}
+    </div>
+  )
+}
+
 export function ProjectFrame({ id, children }: { id: ProjectId; children: React.ReactNode }) {
   const { inside } = useStage()
   return (
