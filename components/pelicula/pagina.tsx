@@ -28,11 +28,11 @@ function Chegada({ projeto, lingua, inverso }: { projeto: Projeto; lingua: Lingu
           {projeto.nota && <p className="nota">{projeto.nota[lingua]}</p>}
           <div className="botoes">
             {projeto.site && (
-              <a className="botao" href={projeto.site}>
+              <a className="botao" href={projeto.site} target="#blank">
                 {UI.site[lingua]}
               </a>
             )}
-            <a className={projeto.site ? "liga" : "botao"} href={projeto.codigo}>
+            <a className={projeto.site ? "liga" : "botao"} href={projeto.codigo} target="#blank">
               {UI.codigo[lingua]}
             </a>
             {!projeto.site && <span className="quieto">{UI.semSite[lingua]}</span>}
@@ -127,7 +127,7 @@ export function Pagina({ lingua }: { lingua: Lingua }) {
             <a className="botao" href="#lista">
               {UI.verProjetos[lingua]}
             </a>
-            <a className="liga" href={GITHUB}>
+            <a className="liga" href={GITHUB} target="#blank">
               GitHub
             </a>
           </div>
@@ -179,11 +179,10 @@ export function Pagina({ lingua }: { lingua: Lingua }) {
           <h2>{UI.contato[lingua]}</h2>
           <p>{UI.contatoSub[lingua]}</p>
           <div className="botoes">
-            <a className="botao" href={GITHUB}>
+            <a className="botao" href={GITHUB} target="#blank">
               github.com/ZamaiZ
             </a>
           </div>
-          <p className="credito">{UI.credito[lingua]}</p>
         </section>
       </main>
       <Palco lingua={lingua} />

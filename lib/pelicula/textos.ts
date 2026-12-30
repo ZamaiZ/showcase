@@ -42,12 +42,8 @@ export const UI = {
   onde: ['Onde cada conhecimento aparece', 'Where each skill appears'],
   ondeSub: ['A tabela liga cada área de trabalho aos projetos em que ela foi usada.', 'This table links each area of work to the projects where it was used.'],
   contatoSub: [
-    'Procuro uma vaga de desenvolvedor full-stack em equipe internacional. O código dos projetos está no GitHub.',
-    'I am looking for a full-stack developer role on an international team. The code for these projects is on GitHub.',
-  ],
-  credito: [
-    'Figura anatômica do Ozma derivada de BodyParts3D (DBCLS, CC BY-SA 2.1 JP) e Z-Anatomy (CC BY-SA 4.0), compartilhada sob CC BY-SA 4.0.',
-    'Ozma anatomical figure derived from BodyParts3D (DBCLS, CC BY-SA 2.1 JP) and Z-Anatomy (CC BY-SA 4.0), shared under CC BY-SA 4.0.',
+    'Procuro uma vaga de desenvolvedor full-stack. O código dos projetos está no GitHub.',
+    'I am looking for a full-stack developer role. The code for these projects is on GitHub.',
   ],
   porque: ['Por que assim', 'Why this way'],
   menu: ['Abrir a lista de projetos', 'Open the project list'],
