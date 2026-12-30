@@ -1,14 +1,15 @@
-# Showcase de projetos
+# Eduardo Zamai
 
-> Página estática em português brasileiro para consultar projetos de software e capturas das interfaces.
+> Portfólio de Eduardo Zamai, desenvolvedor full-stack. Nove projetos explicados passo a passo, com trechos do código, em português e inglês.
 
-## Página
+## Páginas
 
-- [Projetos](https://showcase-five-red.vercel.app/): nove projetos em destaque, telas de cada um, camadas do sistema e arquivo de projetos.
+- [Português](https://showcase-five-red.vercel.app/)
+- [English](https://showcase-five-red.vercel.app/en)
 
-## Projetos em destaque
+## Projetos
 
-- Tavvi, plataforma para restaurantes: https://tavvi-app.vercel.app/ · https://github.com/ZamaiZ/tavvi-app · versão original em https://github.com/ZamaiZ/tavvi-legacy
+- Tavvi, plataforma para restaurantes: https://tavvi-app.vercel.app/ · https://github.com/ZamaiZ/tavvi-app
 - Quarto 3D, ambiente 3D no navegador: https://3d-sand-ten.vercel.app/ · https://github.com/ZamaiZ/3d
 - Ozma, rotina e treino: https://ozma-app-mocha.vercel.app · https://github.com/ZamaiZ/ozma
 - Casamento, convite e lista de presentes: https://wedding-zamai-ez.vercel.app/ · https://github.com/ZamaiZ/wedding
@@ -18,12 +19,6 @@
 - EHFI, atividades e agenda: https://github.com/ehfitech/ehfi
 - Pet Shop, gestão de operação: https://github.com/ZamaiZ/petshop-management
 
-## Arquivo
+## Contato
 
-- NFC Menu: https://github.com/ZamaiZ/nfc-menu
-- Astro Boilerplate CMS: https://github.com/ZamaiZ/astro-boilerplate-cms
-- Monolithic SEO: https://github.com/ZamaiZ/monolithic-seo
-- MoviMundo: https://github.com/ZamaiZ/movimundo
-- Madri Paisagismo: https://github.com/ZamaiZ/madri-paisagismo-previa
-- BL Ambiental: https://github.com/ZamaiZ/bl-ambiental-previa
-- YouTube Downloader: https://github.com/ZamaiZ/yt-downloader
+- GitHub: https://github.com/ZamaiZ

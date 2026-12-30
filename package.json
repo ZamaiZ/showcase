@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "private": true,
-  "description": "Showcase interativo de projetos de software com galerias locais e Motion.",
+  "description": "Portfólio de Eduardo Zamai: nove projetos explicados com trechos do código.",
   "repository": {
     "type": "git",
     "url": "https://github.com/ZamaiZ/showcase"

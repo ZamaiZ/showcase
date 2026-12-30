@@ -44,37 +44,37 @@
 
 .dark {
   color-scheme: dark;
-  --background: #0b0908;
-  --foreground: #f1e9dd;
-  --card: #15110e;
-  --card-foreground: #f1e9dd;
-  --popover: #15110e;
-  --popover-foreground: #f1e9dd;
-  --primary: #e0b98a;
-  --primary-foreground: #1a1209;
-  --secondary: #221c17;
-  --secondary-foreground: #f1e9dd;
-  --muted: #1b1612;
-  --muted-foreground: #a89c8b;
-  --accent: #2c231b;
-  --accent-foreground: #f1e9dd;
+  --background: #1a0f12;
+  --foreground: #f3ebe4;
+  --card: #241519;
+  --card-foreground: #f3ebe4;
+  --popover: #241519;
+  --popover-foreground: #f3ebe4;
+  --primary: #dba7ab;
+  --primary-foreground: #1a0f12;
+  --secondary: #2b191d;
+  --secondary-foreground: #f3ebe4;
+  --muted: #241519;
+  --muted-foreground: #cbbdb8;
+  --accent: #3a2228;
+  --accent-foreground: #f3ebe4;
   --destructive: oklch(0.68 0.19 25);
-  --border: #332b23;
-  --input: #332b23;
-  --ring: #e0b98a;
+  --border: #553239;
+  --input: #553239;
+  --ring: #dba7ab;
   --chart-1: oklch(0.74 0.09 151);
   --chart-2: oklch(0.73 0.1 205);
   --chart-3: oklch(0.78 0.12 82);
   --chart-4: oklch(0.68 0.13 28);
   --chart-5: oklch(0.69 0.08 285);
-  --sidebar: #15110e;
-  --sidebar-foreground: #f1e9dd;
-  --sidebar-primary: #e0b98a;
-  --sidebar-primary-foreground: #1a1209;
-  --sidebar-accent: #2c231b;
-  --sidebar-accent-foreground: #f1e9dd;
-  --sidebar-border: #332b23;
-  --sidebar-ring: #e0b98a;
+  --sidebar: #241519;
+  --sidebar-foreground: #f3ebe4;
+  --sidebar-primary: #dba7ab;
+  --sidebar-primary-foreground: #1a0f12;
+  --sidebar-accent: #3a2228;
+  --sidebar-accent-foreground: #f3ebe4;
+  --sidebar-border: #553239;
+  --sidebar-ring: #dba7ab;
   --portfolio-line: color-mix(in oklab, var(--foreground) 16%, transparent);
   --portfolio-muted: color-mix(in oklab, var(--foreground) 64%, transparent);
 }
@@ -155,209 +155,6 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
-  }
-}
-
-.viewer-topline,
-.viewer-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.viewer-eyebrow,
-.viewer-count {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.62rem;
-  font-weight: 500;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.viewer-dialog {
-  display: flex !important;
-  width: min(92rem, calc(100vw - 2rem)) !important;
-  max-width: min(92rem, calc(100vw - 2rem)) !important;
-  max-height: calc(100dvh - 2rem);
-  flex-direction: column;
-  gap: 0.8rem !important;
-  overflow: hidden;
-  padding: clamp(0.75rem, 2vw, 1.35rem) !important;
-  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
-  border-radius: clamp(1rem, 2vw, 1.7rem) !important;
-  color: var(--foreground);
-  background: color-mix(in oklab, var(--background) 96%, transparent) !important;
-  box-shadow: 0 34px 100px -30px rgba(0, 0, 0, 0.64);
-  outline: none;
-}
-
-.viewer-topline {
-  flex: none;
-  min-height: 3.4rem;
-  padding-inline: 0.25rem;
-}
-
-.viewer-topline > div {
-  min-width: 0;
-}
-
-.viewer-eyebrow {
-  display: block;
-  color: var(--primary);
-  font-size: 0.54rem;
-}
-
-.viewer-topline p {
-  overflow: hidden;
-  margin: 0.15rem 0 0;
-  color: var(--foreground);
-  font-family: var(--font-heading), sans-serif;
-  font-size: 0.95rem;
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.viewer-count {
-  margin-left: auto;
-  padding-inline: 1rem;
-  color: var(--portfolio-muted);
-  font-size: 0.58rem;
-  white-space: nowrap;
-}
-
-.viewer-close {
-  width: 44px !important;
-  height: 44px !important;
-  flex: none;
-  border: 1px solid var(--portfolio-line) !important;
-  border-radius: 50% !important;
-  color: var(--foreground) !important;
-}
-
-.viewer-image-stage {
-  position: relative;
-  display: flex;
-  min-height: 12rem;
-  max-height: calc(100dvh - 9.8rem);
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: 0.7rem clamp(3.4rem, 8vw, 7rem);
-  border: 1px solid var(--portfolio-line);
-  border-radius: 1rem;
-  background:
-    radial-gradient(ellipse at center, color-mix(in oklab, var(--card) 90%, var(--primary) 4%), transparent 76%),
-    color-mix(in oklab, var(--background) 74%, var(--foreground) 5%);
-}
-
-.viewer-image-wrap {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  align-items: center;
-  justify-content: center;
-}
-
-.viewer-image {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: calc(100dvh - 11rem);
-  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
-  border-radius: 0.55rem;
-  background: var(--card);
-  object-fit: contain;
-  box-shadow: 0 26px 62px -34px rgba(0, 0, 0, 0.52);
-}
-
-.viewer-arrow {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  width: 44px !important;
-  height: 44px !important;
-  border-color: var(--portfolio-line) !important;
-  border-radius: 50% !important;
-  color: var(--foreground) !important;
-  background: color-mix(in oklab, var(--background) 84%, transparent) !important;
-  box-shadow: 0 8px 25px -17px rgba(0, 0, 0, 0.5);
-  transform: translateY(-50%);
-  backdrop-filter: blur(12px);
-}
-
-.viewer-arrow:hover {
-  border-color: var(--primary) !important;
-  color: var(--primary) !important;
-}
-
-.viewer-arrow--previous {
-  left: 0.8rem;
-}
-
-.viewer-arrow--next {
-  right: 0.8rem;
-}
-
-.viewer-footer {
-  min-height: 2rem;
-  gap: 1rem;
-  padding-inline: 0.25rem;
-  color: var(--portfolio-muted);
-  font-size: 0.64rem;
-}
-
-.viewer-footer span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.viewer-footer span:last-child {
-  flex: none;
-  color: var(--primary);
-  font-family: var(--font-mono), monospace;
-  font-size: 0.54rem;
-  letter-spacing: 0.04em;
-}
-
-@media (max-width: 480px) {
-  .viewer-dialog {
-      width: calc(100vw - 1rem) !important;
-      max-width: calc(100vw - 1rem) !important;
-      max-height: calc(100dvh - 1rem);
-      padding: 0.55rem !important;
-      border-radius: 1rem !important;
-  }
-
-  .viewer-image-stage {
-      min-height: 10rem;
-      max-height: calc(100dvh - 8.3rem);
-      padding: 0.5rem 2.75rem;
-  }
-
-  .viewer-image {
-      max-height: calc(100dvh - 9.5rem);
-      border-radius: 0.4rem;
-  }
-
-  .viewer-arrow--previous {
-      left: 0.25rem;
-  }
-
-  .viewer-arrow--next {
-      right: 0.25rem;
-  }
-
-  .viewer-footer {
-      font-size: 0.58rem;
-  }
-
-  .viewer-footer span:last-child {
-      display: none;
   }
 }
 

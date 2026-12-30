@@ -1,0 +1,9 @@
+Imagens do corpo (relevo e mapa) geradas a partir de:
+
+- BodyParts3D, © The Database Center for Life Science (DBCLS), licença CC BY-SA 2.1 JP
+  https://creativecommons.org/licenses/by-sa/2.1/jp/
+- Z-Anatomy (https://www.z-anatomy.com), licença CC BY-SA 4.0
+  https://creativecommons.org/licenses/by-sa/4.0/
+
+Arquivos derivados: front-sup-look.webp, front-sup-map.png, o-front-sup*.webp, o-back-sup*.webp e o-front-deep*.webp.
+Eles são compartilhados sob CC BY-SA 4.0. Os demais arquivos desta pasta não fazem parte dessa licença.

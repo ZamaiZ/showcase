@@ -1,38 +1,36 @@
-# Showcase
+# Portfólio de Eduardo Zamai
 
-Portfólio estático e interativo para apresentar projetos de software e telas dos sistemas desenvolvidos.
+Nove projetos explicados passo a passo, com trechos do código. Português em `/` e inglês em `/en`.
 
-## Conteúdo
+## Como funciona
 
-- Quatro cases em destaque: TAVVI, Suite Rankup, EHFI e Petshop Management.
-- TAVVI reúne as versões Legacy e App; cada versão aponta para seu repositório.
-- Um arquivo compacto reúne outros projetos públicos.
-- As telas dos cases abrem em uma galeria ampliada com navegação entre imagens.
-- Rotas inexistentes recebem uma página 404 própria, com acesso direto aos projetos.
+- O servidor entrega todo o texto e o código já colorido. A página continua legível sem JavaScript.
+- `components/pelicula/motor.ts` transforma a rolagem em posição de cena, de câmera e de fundo. Só desenha enquanto algo se move.
+- Cada projeto tem uma cena própria em `components/pelicula/cenas/`.
+- Com movimento reduzido, os passos trocam sem animação.
+
+## Onde alterar
+
+- `lib/pelicula/textos.ts`: textos nos dois idiomas, links e tecnologias.
+- `lib/pelicula/codigo.ts`: trecho, arquivo de origem, linhas em destaque e motivo de cada passo.
+- `lib/pelicula/planos.ts`: imagem, foco, aproximação e desfoque do fundo de cada passo.
+- `public/cases/web/`: telas dos projetos, geradas por `pnpm cases:optimize`.
+- `public/pelicula/`: imagens dos fundos. A versão `-b` é a cópia desfocada. As figuras anatômicas seguem `LICENSE.txt`.
 
 ## Tecnologias
 
-- Next.js App Router e React
-- TypeScript
-- Tailwind CSS e shadcn/ui com Base UI
-- Motion para animações e transições
-- Lucide para ícones
+Next.js App Router, React, TypeScript e Shiki. Não há banco de dados nem API.
 
-O conteúdo é estático. A aplicação não usa banco de dados, API ou serviço de persistência.
+## Verificação
 
-## Atualizar projetos e imagens
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm verify
+```
 
-- Edite nomes, descrições, categorias e repositórios em `lib/portfolio-data.ts`.
-- Coloque as capturas locais em `public/cases/` e registre o caminho, texto alternativo e dimensões em `lib/portfolio-data.ts`.
-- Não associe capturas de uma versão a outra. O TAVVI App ainda não tem capturas próprias neste projeto.
-
-## Descoberta
-
-- `app/robots.ts` libera o conteúdo público para rastreadores e referencia o sitemap.
-- `app/sitemap.ts` publica a URL canônica da página inicial.
-- `public/llms.txt` lista o conteúdo e os repositórios apresentados.
-- `lib/structured-data.ts` produz o JSON-LD a partir dos dados estáticos do portfólio.
-- `app/not-found.tsx` e `components/not-found/` definem a experiência visual para rotas inexistentes.
+`pnpm verify` abre o build no Edge e confere as duas línguas, o celular, os fundos, o menu, as cenas e a página sem JavaScript.
 
 ## Desenvolvimento local
 

@@ -25,7 +25,7 @@ export function NotFoundExperience() {
 
           <span className={styles.headerNote}>
             <span className={styles.statusDot} aria-hidden="true" />
-            Showcase · Navegação
+            Eduardo Zamai
           </span>
         </header>
 
@@ -125,7 +125,7 @@ export function NotFoundExperience() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: "easeOut", delay: 0.4 }}
             >
-              Este endereço não corresponde a uma página do showcase.
+              Este endereço não corresponde a uma página deste site.
             </motion.p>
 
             <div className={styles.actions}>
@@ -149,7 +149,7 @@ export function NotFoundExperience() {
                 whileHover={reducedMotion ? undefined : { x: 3 }}
                 whileTap={reducedMotion ? undefined : { scale: 0.98 }}
               >
-                <Link className={styles.projectsAction} href="/#projects">
+                <Link className={styles.projectsAction} href="/#lista">
                   Explorar projetos
                   <ArrowUpRight aria-hidden="true" />
                 </Link>
@@ -161,8 +161,8 @@ export function NotFoundExperience() {
         <footer className={styles.footer}>
           <span className={styles.footerLabel}>SHOWCASE / 404</span>
           <span className={styles.footerRule} aria-hidden="true" />
-          <Link href="/#archive" className={styles.archiveLink}>
-            Arquivo de projetos
+          <Link href="/#contato" className={styles.archiveLink}>
+            Contato
             <ArrowUpRight aria-hidden="true" />
           </Link>
         </footer>

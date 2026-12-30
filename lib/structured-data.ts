@@ -1,62 +1,46 @@
-import { archiveProjects, projects } from "./portfolio-data.ts"
-import { siteDescription, siteName, siteUrl } from "./site.ts"
+import { GITHUB, PROJETOS, UI, type Lingua } from "./pelicula/textos.ts"
+import { pagePath, siteDescription, siteTitle, siteUrl } from "./site.ts"
 
-const source = (name: string, description: string, repository: string | null) => ({
-  "@type": "SoftwareSourceCode",
-  name,
-  description,
-  ...(repository && { codeRepository: repository }),
-})
-
-const items = [
-  ...projects.map((project) => {
-    const versions = project.shots.filter((shot) => shot.repository)
-    return {
-      ...source(project.name, project.line, project.repository),
-      ...(project.live && { url: project.live }),
-      ...(versions.length > 0 && {
-        hasPart: versions.map((shot) => source(shot.label, project.line, shot.repository)),
-      }),
-    }
-  }),
-  ...archiveProjects.map((project) => source(project.title, project.description, project.repository)),
-]
-
-export function getPortfolioStructuredData() {
-  const websiteId = `${siteUrl.toString()}#website`
-  const pageId = `${siteUrl.toString()}#page`
-  const projectsId = `${siteUrl.toString()}#projects`
+export function getPortfolioStructuredData(lingua: Lingua) {
+  const url = new URL(pagePath[lingua], siteUrl).toString()
+  const personId = `${siteUrl}#eduardo-zamai`
 
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebSite",
-        "@id": websiteId,
-        name: siteName,
+        "@type": "Person",
+        "@id": personId,
+        name: "Eduardo Zamai",
+        jobTitle: UI.papel[lingua],
         url: siteUrl.toString(),
-        inLanguage: "pt-BR",
+        sameAs: [GITHUB],
       },
       {
-        "@type": "CollectionPage",
-        "@id": pageId,
-        name: siteName,
-        description: siteDescription,
-        url: siteUrl.toString(),
-        inLanguage: "pt-BR",
-        isPartOf: { "@id": websiteId },
-        mainEntity: { "@id": projectsId },
+        "@type": "ProfilePage",
+        "@id": `${url}#page`,
+        name: siteTitle[lingua],
+        description: siteDescription[lingua],
+        url,
+        inLanguage: lingua ? "en" : "pt-BR",
+        mainEntity: { "@id": personId },
       },
       {
         "@type": "ItemList",
-        "@id": projectsId,
-        name: "Projetos apresentados",
-        itemListOrder: "https://schema.org/ItemListOrderAscending",
-        numberOfItems: items.length,
-        itemListElement: items.map((project, index) => ({
+        "@id": `${url}#projects`,
+        name: UI.nove[lingua],
+        numberOfItems: PROJETOS.length,
+        itemListElement: PROJETOS.map((projeto, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          item: project,
+          item: {
+            "@type": "SoftwareSourceCode",
+            name: projeto.nome,
+            description: projeto.sobre[lingua],
+            codeRepository: projeto.codigo,
+            author: { "@id": personId },
+            ...(projeto.site && { url: projeto.site }),
+          },
         })),
       },
     ],

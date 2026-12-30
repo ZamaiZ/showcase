@@ -1,19 +1,8 @@
-import Portfolio from "@/components/portfolio/portfolio"
-import { getPortfolioStructuredData } from "@/lib/structured-data"
+import { Pagina } from "@/components/pelicula/pagina"
+import { pageMetadata } from "@/lib/site"
+
+export const metadata = pageMetadata(0)
 
 export default function Page() {
-  const structuredData = JSON.stringify(getPortfolioStructuredData()).replace(
-    /</g,
-    "\\u003c",
-  )
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: structuredData }}
-      />
-      <Portfolio />
-    </>
-  )
+  return <Pagina lingua={0} />
 }
