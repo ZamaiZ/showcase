@@ -23,7 +23,6 @@
 - NFC Menu: https://github.com/ZamaiZ/nfc-menu
 - Astro Boilerplate CMS: https://github.com/ZamaiZ/astro-boilerplate-cms
 - Monolithic SEO: https://github.com/ZamaiZ/monolithic-seo
-- Zamai.OS: https://github.com/ZamaiZ/zamai.os
 - MoviMundo: https://github.com/ZamaiZ/movimundo
 - Madri Paisagismo: https://github.com/ZamaiZ/madri-paisagismo-previa
 - BL Ambiental: https://github.com/ZamaiZ/bl-ambiental-previa

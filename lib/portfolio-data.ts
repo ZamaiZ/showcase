@@ -27,12 +27,6 @@ export const archiveProjects: ArchiveProject[] = [
     category: "Ferramenta",
   },
   {
-    title: "Zamai.OS",
-    description: "Sistema pessoal para rotinas, treinos e acompanhamento.",
-    repository: "https://github.com/ZamaiZ/zamai.os",
-    category: "Produto",
-  },
-  {
     title: "MoviMundo",
     description: "Aplicativo móvel estruturado com Expo.",
     repository: "https://github.com/ZamaiZ/movimundo",

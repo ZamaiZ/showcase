@@ -30,7 +30,6 @@ Turn the existing Next.js starter into a polished, static portfolio page. The pa
 - NFC Menu — `https://github.com/ZamaiZ/nfc-menu`
 - Astro Boilerplate CMS — `https://github.com/ZamaiZ/astro-boilerplate-cms`
 - Monolithic SEO — `https://github.com/ZamaiZ/monolithic-seo`
-- Zamai.OS — `https://github.com/ZamaiZ/zamai.os`
 - MoviMundo — `https://github.com/ZamaiZ/movimundo`
 - Madri Paisagismo Prévia — `https://github.com/ZamaiZ/madri-paisagismo-previa`
 - BL Ambiental Prévia — `https://github.com/ZamaiZ/bl-ambiental-previa`
