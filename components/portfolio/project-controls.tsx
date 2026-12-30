@@ -17,12 +17,13 @@ export function ProjectsRegion({ children }: { children: React.ReactNode }) {
 }
 
 export function ProjectFrame({ id, children }: { id: ProjectId; children: React.ReactNode }) {
-  const { inside } = useStage()
+  const { active, inside } = useStage()
   return (
     <section
       id={id}
       className="project"
       data-project={id}
+      data-active={active === id || undefined}
       data-inside={inside || undefined}
       aria-labelledby={`${id}-title`}
       style={{ "--accent": byId(id).accent } as React.CSSProperties}

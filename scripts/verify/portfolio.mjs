@@ -405,6 +405,168 @@ check("redimensionar por dentro", async ({ open }) => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0)
 })
 
+check("celular: toque na tela presa não alcança o que passa por baixo", async ({ open }) => {
+  const page = await open({ viewport: PHONE })
+  await ready(page)
+  const reached = await page.evaluate(async () => {
+    const found = new Set()
+    for (let top = 120; top <= 1680; top += 120) {
+      scrollTo({ top, behavior: "instant" })
+      await new Promise((resolve) => setTimeout(resolve, 80))
+      for (let y = 80; y <= innerHeight / 2 - 40; y += 20) {
+        for (let x = 30; x < innerWidth; x += 30) {
+          const target = document.elementFromPoint(x, y)?.closest(".project a, .project button")
+          if (!target || (target.matches(".screen__zoom") && target.closest("[data-active]"))) continue
+          found.add(`${top}: ${target.closest(".project").id} "${target.textContent || target.ariaLabel}"`)
+        }
+      }
+    }
+    return [...found]
+  })
+  assert.deepEqual(reached, [])
+})
+
+check("celular: foco pelo teclado fica à vista", async ({ open }) => {
+  const page = await open({ viewport: PHONE })
+  await ready(page)
+  await page.evaluate(() => scrollTo({ top: innerHeight * 0.45, behavior: "instant" }))
+  await page.waitForTimeout(300)
+  const target = button(page, "tavvi", "Gestão")
+  await target.evaluate((element) => element.focus({ preventScroll: true }))
+  await page.waitForTimeout(300)
+  const top = await target.evaluate((element) => element.getBoundingClientRect().top)
+  assert.ok(top >= PHONE.height / 2 - 30, `ficou atrás da tela, em ${top.toFixed(0)} px`)
+})
+
+check("celular pequeno: botões à vista", async ({ open }) => {
+  const ids = ["tavvi", "quarto", "ozma", "casamento", "wishlist", "robo", "suite", "ehfi", "petshop"]
+  for (const viewport of [{ width: 360, height: 640 }, { width: 320, height: 568 }]) {
+    const page = await open({ viewport })
+    await ready(page)
+    const covered = []
+    for (const id of ids) {
+      await goTo(page, id)
+      await page.waitForTimeout(150)
+      covered.push(
+        ...(await page.locator(`#${id} .actions > *`).evaluateAll(
+          (list, section) =>
+            list
+              .filter((element) => {
+                const box = element.getBoundingClientRect()
+                return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) !== element
+              })
+              .map((element) => `${section}: ${element.textContent}`),
+          id
+        ))
+      )
+    }
+    assert.deepEqual(covered, [], `${viewport.width}×${viewport.height}`)
+  }
+})
+
+/** Guarda tudo o que o palco chegou a formar. */
+const record = (page) =>
+  page.addInitScript(() => {
+    window.__shown = []
+    new MutationObserver((list) => {
+      for (const { target } of list) if (target.dataset.shown) window.__shown.push(target.dataset.shown)
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-shown"] })
+  })
+const formed = (page) => page.evaluate(() => window.__shown)
+const forget = (page) => page.evaluate(() => (window.__shown = []))
+
+check("link direto não forma os do caminho", async ({ open }) => {
+  const page = await open({}, "/#suite", record)
+  await shown(page, "suite:0:flat")
+  await page.waitForTimeout(600)
+  assert.deepEqual(await formed(page), ["suite:0:flat"])
+})
+
+check("clique no trilho forma só o destino", async ({ open }) => {
+  const page = await open({}, "/", record)
+  await ready(page)
+  await forget(page)
+  await page.locator('nav[aria-label="Projetos"] a[href="#petshop"]').click()
+  await shown(page, "petshop:0:flat")
+  await page.waitForTimeout(600)
+  assert.deepEqual(await formed(page), ["petshop:0:flat"])
+})
+
+check("roda contínua forma só onde para", async ({ open }) => {
+  const page = await open({}, "/", record)
+  await ready(page)
+  await forget(page)
+  await page.mouse.move(200, 400)
+  for (let step = 0; step < 24; step++) {
+    await page.mouse.wheel(0, 150)
+    await page.waitForTimeout(40)
+  }
+  await page.waitForTimeout(1500)
+  const current = await page.locator('nav[aria-label="Projetos"] a[aria-current="true"]').getAttribute("href")
+  assert.notEqual(current, "#tavvi")
+  assert.deepEqual(await formed(page), [`${current.slice(1)}:0:flat`])
+})
+
+/** Diferença média (0 a 255) entre duas fotos, reduzidas: grão que andou um pouco não conta, forma que mudou conta. */
+const difference = (page, before, after) =>
+  page.evaluate(
+    async (files) => {
+      const [a, b] = await Promise.all(
+        files.map(async (data) => {
+          const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+          const context = new OffscreenCanvas(24, 16).getContext("2d")
+          context.imageSmoothingQuality = "high"
+          context.drawImage(bitmap, 0, 0, 24, 16)
+          return context.getImageData(0, 0, 24, 16).data
+        })
+      )
+      let total = 0
+      for (let i = 0; i < a.length; i += 4)
+        total += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])
+      return total / (a.length / 4) / 3
+    },
+    [before.toString("base64"), after.toString("base64")]
+  )
+
+check("troca no meio da transição não salta", async ({ open }) => {
+  // relógio controlado: a transição para exatamente onde a foto é tirada
+  const page = await open({}, "/", (tab) => tab.clock.install())
+  await ready(page)
+  for (const [name, index] of [["Estoque", 2], ["Cardápio", 0]]) {
+    await button(page, "tavvi", name).click() // deixa as imagens em cache
+    await shown(page, `tavvi:${index}:flat`)
+    await settled(page)
+  }
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000)
+  const clip = await page.locator("#tavvi .screen").boundingBox()
+  await button(page, "tavvi", "Estoque").click()
+  await page.clock.runFor(32)
+  await shown(page, "tavvi:2:flat")
+  await page.clock.runFor(500)
+  const before = await page.screenshot({ clip })
+  await button(page, "tavvi", "Cardápio").click()
+  await page.clock.runFor(32)
+  const after = await page.screenshot({ clip })
+  const changed = await difference(page, before, after)
+  assert.ok(changed < 45, `a imagem saltou (${changed.toFixed(1)})`)
+  // e mesmo assim chega aonde foi pedido
+  await page.clock.runFor(3000)
+  await shown(page, "tavvi:0:flat")
+  await settled(page)
+})
+
+check("barra do navegador não troca o modo", async ({ open }) => {
+  const page = await open({ viewport: { width: 375, height: 600 } })
+  await inMode(page, "sand")
+  // a barra do celular muda innerHeight sem mudar a altura em svh
+  await page.evaluate(() => {
+    Object.defineProperty(window, "innerHeight", { configurable: true, get: () => 553 })
+    dispatchEvent(new Event("resize"))
+  })
+  await page.waitForTimeout(300)
+  assert.equal(await page.locator("#projects").getAttribute("data-mode"), "sand")
+})
+
 const listening = (host) =>
   new Promise((done) => {
     const socket = net.connect({ host, port: PORT })

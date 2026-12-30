@@ -15,6 +15,7 @@ import { createSandEngine, type Piece, type SandEngine, type Texture } from "./s
 import { composeScreen, drawLayer, drawWord, loadImage } from "./textures"
 
 const SETTLE = 140 // espera a rolagem parar antes de formar o próximo projeto
+const CATCH_UP = 240 // o que falta de uma transição interrompida
 
 type Held = Piece & { key: string } // a chave diz que textura não pode ser solta
 type Legend = { name: string; layers: Layer[] }
@@ -42,6 +43,8 @@ function createPlayer(
   let ticket = 0
   let timer = 0
   let current: ProjectId | null = null
+  let scrolled = -Infinity // a última vez que a página andou
+  let queued: { pieces: Held[]; milliseconds: number } | null = null
   let pile = false // os grãos saem de uma duna no rodapé
   let grains = false // a chegada fica em grãos (a palavra), sem imagem nítida
   let opening: "word" | "screen" | null = null // fase da abertura
@@ -51,7 +54,11 @@ function createPlayer(
   function loop(now: number) {
     frame = 0
     if (!engine || lost || document.hidden || !onScreen) return
-    const progress = Math.min(1, (now - start) / duration)
+    let progress = Math.min(1, (now - start) / duration)
+    if (progress >= 1 && queued) {
+      go(queued.pieces, queued.milliseconds)
+      progress = 0
+    }
     if (progress >= 1) from = to // chegou: as camadas de saída não se desenham mais
     const moving = engine.draw(now, { from, to, progress, pile, grains })
     if (progress >= 1) {
@@ -66,6 +73,7 @@ function createPlayer(
   }
 
   function go(next: Held[], milliseconds: number, look: { pile?: boolean; grains?: boolean } = {}) {
+    queued = null
     from = to.length ? to : next
     to = next
     pile = look.pile ?? false
@@ -76,8 +84,23 @@ function createPlayer(
     wake()
   }
 
+  /** Muda de cena sem salto: a transição em curso termina depressa e só a última pedida vem depois. */
+  function change(next: Held[], milliseconds: number) {
+    const now = performance.now()
+    const progress = (now - start) / duration
+    if (!to.length || progress >= 1) return go(next, milliseconds)
+    queued = { pieces: next, milliseconds }
+    if (duration * (1 - progress) > CATCH_UP) {
+      duration = CATCH_UP / (1 - progress)
+      start = now - progress * duration
+    }
+    root.dataset.settled = "false"
+    wake()
+  }
+
   function decide() {
-    const input = { reducedMotion: reduced.matches, webgl2: !lost, height: window.innerHeight }
+    // altura em svh: a barra do navegador do celular não muda o modo
+    const input = { reducedMotion: reduced.matches, webgl2: !lost, height: root.clientHeight }
     if (chooseMode(input) === "sand") {
       engine ??= createSandEngine(canvas, () => {
         lost = true
@@ -98,7 +121,8 @@ function createPlayer(
 
   /** Legendas nas posições atuais das camadas. */
   function announce() {
-    report(legend && to.length === 4 ? { ...legend, frames: to.map((piece) => piece.frame()) } : null)
+    const pieces = queued?.pieces ?? to
+    report(legend && pieces.length === 4 ? { ...legend, frames: pieces.map((piece) => piece.frame()) } : null)
   }
 
   function layerFonts() {
@@ -155,7 +179,8 @@ function createPlayer(
     const at = projects.findIndex((project) => project.id === id)
     const near = [projects[at - 1], projects[at + 1]].filter(Boolean)
     for (const project of near) load(project.id, 0).catch(() => {})
-    const keep = new Set([...[...from, ...to].map((piece) => piece.key), ...near.map((project) => `${project.id}:0`)])
+    const held = [...from, ...to, ...(queued?.pieces ?? [])].map((piece) => piece.key)
+    const keep = new Set([...held, ...near.map((project) => `${project.id}:0`)])
     engine?.release((key) => keep.has(key))
     for (const key of textures.keys()) if (!keep.has(key)) textures.delete(key)
   }
@@ -265,39 +290,52 @@ function createPlayer(
     const same = current === id
     const first = current === null
     const turning = currentInside !== inside
+    const name = `${id}:${index}:${inside ? "inside" : "flat"}`
     window.clearTimeout(timer)
+    // foi e voltou antes de algo mudar: o que está em cena já serve
+    if (root.dataset.shown === name) {
+      legend = inside ? { name, layers: layersOf(projectOf(id)) } : null
+      announce()
+      return
+    }
     // legendas antigas não ficam boiando sobre o que vem
     if (!same || !inside) {
       legend = null
       announce()
     }
-    timer = window.setTimeout(
-      async () => {
-        const section = document.getElementById(id)!
-        const key = `${id}:${index}`
-        const name = `${key}:${inside ? "inside" : "flat"}`
-        try {
-          const pieces = await build(id, index, inside)
-          if (mine !== ticket) return
-          section.removeAttribute("data-failed")
-          go(pieces, first ? 1 : !same ? 1700 : turning ? 1800 : 1200)
-          legend = inside ? { name, layers: layersOf(projectOf(id)) } : null
-          mark(name)
-        } catch {
-          if (mine !== ticket) return
-          // sem textura: o palco fica vazio e a seção mostra a imagem comum
-          section.dataset.failed = "true"
-          go([], 1)
-          legend = null
-          mark(`${key}:failed`)
-        }
-        current = id
-        currentInside = inside
-        announce()
-        surround(id)
-      },
-      first || same ? 0 : SETTLE
-    )
+    async function form() {
+      const section = document.getElementById(id)!
+      const key = `${id}:${index}`
+      try {
+        const pieces = await build(id, index, inside)
+        if (mine !== ticket) return
+        section.removeAttribute("data-failed")
+        change(pieces, first ? 1 : !same ? 1700 : turning ? 1800 : 1200)
+        legend = inside ? { name, layers: layersOf(projectOf(id)) } : null
+        mark(name)
+      } catch {
+        if (mine !== ticket) return
+        // sem textura: o palco fica vazio e a seção mostra a imagem comum
+        section.dataset.failed = "true"
+        go([], 1)
+        legend = null
+        mark(`${key}:failed`)
+      }
+      current = id
+      currentInside = inside
+      announce()
+      surround(id)
+    }
+
+    // outro projeto só se forma depois que a rolagem para
+    const later = (delay: number) => {
+      timer = window.setTimeout(() => {
+        const still = SETTLE - (performance.now() - scrolled)
+        if (!same && still > 0) return later(still)
+        void form()
+      }, delay)
+    }
+    later(first || same ? 0 : SETTLE)
   }
 
   function reset() {
@@ -306,6 +344,7 @@ function createPlayer(
     window.clearInterval(swipe)
     opening = null
     root.dataset.intro = "done"
+    queued = null
     from = []
     to = []
     legend = null
@@ -313,6 +352,21 @@ function createPlayer(
     currentInside = false
     announce()
     delete root.dataset.shown
+  }
+
+  function moved() {
+    scrolled = performance.now()
+  }
+
+  /** No celular a tela cobre a metade de cima: quem recebe o foco não pode ficar atrás dela. */
+  function uncover(event: FocusEvent) {
+    const target = event.target as HTMLElement
+    if (!isSmall(window.innerWidth) || region.dataset.mode !== "sand") return
+    if (!target.closest(".project") || target.closest(".screen")) return
+    requestAnimationFrame(() => {
+      const hidden = root.clientHeight / 2 - 30 - target.getBoundingClientRect().top
+      if (hidden > 0) window.scrollBy({ top: -hidden - 8, behavior: "instant" })
+    })
   }
 
   let last: { x: number; y: number } | null = null
@@ -326,6 +380,9 @@ function createPlayer(
     wake()
   }
 
+  const region = root.parentElement!
+  region.addEventListener("focusin", uncover)
+  window.addEventListener("scroll", moved, { passive: true })
   const resize = new ResizeObserver(() => {
     engine?.resize()
     announce()
@@ -354,6 +411,8 @@ function createPlayer(
       resize.disconnect()
       visibility.disconnect()
       window.removeEventListener("pointermove", brush)
+      window.removeEventListener("scroll", moved)
+      region.removeEventListener("focusin", uncover)
       for (const type of skippers) window.removeEventListener(type, skip)
       window.removeEventListener("resize", decide)
       document.removeEventListener("visibilitychange", wake)
