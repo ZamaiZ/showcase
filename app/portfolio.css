@@ -134,6 +134,109 @@
   border-radius: 3.2cqw;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+}
+.peek {
+  padding: 11px 20px;
+  border-radius: 99px;
+  font-size: 14px;
+  color: var(--background);
+  background: var(--foreground);
+}
+.actions a {
+  padding-bottom: 3px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--accent);
+}
+
+.shots {
+  position: absolute;
+  left: 34%;
+  right: 3%;
+  bottom: 112px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.shots button {
+  padding: 7px 13px;
+  border: 1px solid rgb(127 127 127 / 0.35);
+  border-radius: 99px;
+  font: 400 12px var(--font-mono), monospace;
+}
+.shots button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+@media (scripting: none) {
+  .peek,
+  .shots {
+    display: none;
+  }
+}
+
+.project[data-inside="true"] .layers {
+  display: grid;
+}
+
+.screen__frame {
+  animation: surgir 0.2s ease;
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen__frame {
+    animation-duration: 0.2s !important;
+  }
+}
+.screen__zoom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 1.6cqw;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+/* ---------- trilho: preso ao rodapé enquanto os projetos estão na tela ---------- */
+
+.rail {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+  height: 62px;
+  margin-top: -62px;
+  padding: 0 28px 18px;
+  background: linear-gradient(transparent, var(--background) 75%);
+}
+.rail a {
+  overflow: hidden;
+  height: 44px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(127 127 127 / 0.3);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.5;
+}
+.rail a[aria-current="true"] {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
 /* ---------- arquivo e rodapé ---------- */
 
 .archive {
@@ -203,10 +306,26 @@
     left: auto;
     top: auto;
     flex: none;
-    order: -1;
     width: auto;
     height: calc(50svh - 80px);
     margin: 0 -8px 28px;
+  }
+  .screen {
+    order: -2;
+  }
+  .shots {
+    position: static;
+    order: -1;
+    margin: -16px -8px 20px;
+  }
+  .rail {
+    gap: 4px;
+    height: 58px;
+    margin-top: -58px;
+    padding: 0 20px 14px;
+  }
+  .rail a {
+    font-size: 0;
   }
   .project__copy {
     position: static;
@@ -236,7 +355,7 @@
     position: static;
     translate: none;
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / span 2;
     width: auto;
     gap: 10px;
   }
@@ -247,10 +366,22 @@
     grid-column: 2;
     grid-row: 1;
     width: auto;
-    height: calc(100svh - 136px);
+    height: calc(100svh - 176px);
     margin: 0;
+  }
+  .shots {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
   }
   .project__title {
     font-size: 44px;
+  }
+  .actions {
+    gap: 12px;
+  }
+  /* não há altura para o trilho sem cobrir os controles */
+  .rail {
+    display: none;
   }
 }

@@ -64,6 +64,121 @@ check("arquivo em colunas alinhadas", async ({ open }) => {
   assert.equal(new Set(lefts).size, 1, `${lefts}`)
 })
 
+const goTo = (page, id) =>
+  page.evaluate((target) => document.getElementById(target).scrollIntoView({ behavior: "instant" }), id)
+const button = (page, id, name) => page.locator(`#${id}`).getByRole("button", { name, exact: true })
+const imageFile = (page, selector) =>
+  page.locator(selector).evaluate((img) => new URL(img.src).searchParams.get("url") ?? img.src)
+
+check("seletor troca a tela", async ({ open }) => {
+  const page = await open()
+  await button(page, "tavvi", "Estoque").click()
+  await page.waitForFunction(() => document.querySelector("#tavvi .screen__desktop").src.includes("estoque"))
+  assert.ok((await imageFile(page, "#tavvi .screen__desktop")).endsWith("tavvi/estoque.webp"))
+  assert.equal(await button(page, "tavvi", "Estoque").getAttribute("aria-pressed"), "true")
+})
+
+check("ver por dentro", async ({ open }) => {
+  const page = await open()
+  await button(page, "tavvi", "Ver por dentro").click()
+  await page.waitForSelector('#tavvi[data-inside="true"]')
+  assert.equal(await page.locator("#tavvi .layers li").filter({ visible: true }).count(), 4)
+  assert.equal(await button(page, "tavvi", "Voltar à tela").getAttribute("aria-pressed"), "true")
+  await page.keyboard.press("Escape")
+  await page.waitForSelector('#tavvi:not([data-inside="true"])')
+})
+
+check("Esc com o visor aberto fecha só o visor", async ({ open }) => {
+  const page = await open()
+  await button(page, "tavvi", "Ver por dentro").click()
+  await button(page, "tavvi", "Ampliar imagem: Cardápio").click()
+  await page.getByRole("dialog").waitFor()
+  await page.keyboard.press("Escape")
+  await page.getByRole("dialog").waitFor({ state: "hidden" })
+  await page.waitForTimeout(200)
+  assert.equal(await page.locator("#tavvi").getAttribute("data-inside"), "true")
+  await page.keyboard.press("Escape")
+  await page.waitForSelector('#tavvi:not([data-inside="true"])')
+})
+
+check("visor percorre a galeria", async ({ open }) => {
+  const page = await open()
+  await goTo(page, "suite")
+  await button(page, "suite", "Ampliar imagem: CRM").click()
+  await page.getByRole("dialog").waitFor()
+  assert.equal((await page.locator(".viewer-count").innerText()).trim(), "01 / 06")
+  await page.keyboard.press("ArrowRight")
+  await page.waitForFunction(() => document.querySelector(".viewer-count").textContent.trim() === "02 / 06")
+})
+
+check("versão original troca o código", async ({ open }) => {
+  const page = await open()
+  const code = page.locator("#tavvi").getByRole("link", { name: "Código ↗" })
+  assert.ok((await code.getAttribute("href")).endsWith("/tavvi-app"))
+  await button(page, "tavvi", "Versão original").click()
+  await page.waitForFunction(() => document.querySelector("#tavvi a[href$='/tavvi-legacy']"))
+  assert.ok((await code.getAttribute("href")).endsWith("/tavvi-legacy"))
+})
+
+check("trilho acompanha a rolagem", async ({ open }) => {
+  const page = await open()
+  await goTo(page, "ozma")
+  await page.waitForSelector('nav[aria-label="Projetos"] a[href="#ozma"][aria-current="true"]')
+  assert.equal(await page.locator('nav[aria-label="Projetos"] a[aria-current="true"]').count(), 1)
+  await page.evaluate(() => document.getElementById("archive").scrollIntoView({ behavior: "instant" }))
+  const rail = await page.locator('nav[aria-label="Projetos"]').boundingBox()
+  const archive = await page.locator("#archive").boundingBox()
+  assert.ok(rail.y + rail.height <= archive.y + 1, "o trilho cobre o arquivo")
+})
+
+check("alvos do trilho no celular", async ({ open }) => {
+  const page = await open({ viewport: PHONE })
+  const boxes = await page.locator('nav[aria-label="Projetos"] a').evaluateAll((list) =>
+    list.map((link) => link.getBoundingClientRect()).map((box) => [box.width, box.height])
+  )
+  assert.equal(boxes.length, 9)
+  assert.ok(boxes.every(([width, height]) => width >= 24 && height >= 44), JSON.stringify(boxes))
+})
+
+check("teclado alcança os controles", async ({ open }) => {
+  const page = await open()
+  const seen = new Map()
+  for (let step = 0; step < 150 && seen.size < 4; step++) {
+    await page.keyboard.press("Tab")
+    const focus = await page.evaluate(() => {
+      const item = document.activeElement
+      const kind = item.closest('nav[aria-label="Projetos"]')
+        ? "trilho"
+        : item.closest('[role="group"]')
+          ? "seletor"
+          : item.getAttribute("aria-label")?.startsWith("Ampliar imagem")
+            ? "ampliar"
+            : item.textContent === "Ver por dentro"
+              ? "por dentro"
+              : null
+      return kind && { kind, outline: getComputedStyle(item).outlineStyle }
+    })
+    if (focus) seen.set(focus.kind, focus.outline)
+  }
+  assert.deepEqual([...seen.keys()].sort(), ["ampliar", "por dentro", "seletor", "trilho"])
+  assert.ok([...seen.values()].every((outline) => outline !== "none"), JSON.stringify([...seen]))
+})
+
+check("janela baixa sem sobreposição", async ({ open }) => {
+  const page = await open({ viewport: { width: 844, height: 390 } })
+  const covered = await page.evaluate(() => {
+    const rail = document.querySelector('nav[aria-label="Projetos"]').getBoundingClientRect()
+    return [...document.querySelectorAll("#tavvi .actions > *, #tavvi .shots button")]
+      .filter((control) => {
+        const box = control.getBoundingClientRect()
+        return rail.height > 0 && box.bottom > rail.top && box.top < rail.bottom
+      })
+      .map((control) => control.textContent)
+  })
+  assert.deepEqual(covered, [])
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0)
+})
+
 const listening = (host) =>
   new Promise((done) => {
     const socket = net.connect({ host, port: PORT })
@@ -114,7 +229,7 @@ try {
       const page = await context.newPage()
       page.setDefaultTimeout(10_000)
       await prepare?.(page, context)
-      await page.goto(base + address, { waitUntil: "load" })
+      await page.goto(base + address, { waitUntil: "networkidle" })
       return page
     }
     try {
