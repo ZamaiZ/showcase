@@ -54,3 +54,17 @@ export function composeScreen(screen: HTMLImageElement, phone: HTMLImageElement 
   }
   return canvas
 }
+
+/** A palavra da abertura, para os grãos formarem. `family` é o nome real da fonte, já carregada. */
+export function drawWord(text: string, family: string) {
+  const canvas = document.createElement("canvas")
+  canvas.width = 1280
+  canvas.height = 520
+  const context = canvas.getContext("2d")!
+  context.fillStyle = "#eadbbf"
+  context.textAlign = "center"
+  context.textBaseline = "middle"
+  context.font = `600 236px ${family}`
+  context.fillText(text, 640, 260, 1240)
+  return canvas
+}

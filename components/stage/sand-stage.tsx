@@ -6,10 +6,12 @@ import { useEffect, useRef } from "react"
 import { useStage, type StageMode } from "@/components/portfolio/stage-context"
 import { projects, type ProjectId } from "@/lib/portfolio-data"
 import { flatFrame, isSmall, stageBox } from "@/lib/stage/geometry"
+import { INTRO_KEY, shouldPlayIntro } from "@/lib/stage/intro"
 import { chooseMode } from "@/lib/stage/mode"
+import { brandWord } from "@/lib/site"
 
 import { createSandEngine, type Piece, type SandEngine, type Texture } from "./sand-engine"
-import { composeScreen, loadImage } from "./textures"
+import { composeScreen, drawWord, loadImage } from "./textures"
 
 const SETTLE = 140 // espera a rolagem parar antes de formar o próximo projeto
 
@@ -28,13 +30,21 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
   let ticket = 0
   let timer = 0
   let current: ProjectId | null = null
+  let pile = false // os grãos saem de uma duna no rodapé
+  let grains = false // a chegada fica em grãos (a palavra), sem imagem nítida
+  let opening: "word" | "screen" | null = null // fase da abertura
+  let openingTarget: { id: ProjectId; index: number } | null = null
+  let swipe = 0
 
   function loop(now: number) {
     frame = 0
     if (!engine || lost || document.hidden || !onScreen) return
     const progress = Math.min(1, (now - start) / duration)
-    const moving = engine.draw(now, { from, to, progress })
-    if (progress >= 1) root.dataset.settled = "true"
+    const moving = engine.draw(now, { from, to, progress, pile, grains })
+    if (progress >= 1) {
+      root.dataset.settled = "true"
+      if (opening === "screen") finishOpening(!skipped)
+    }
     // parado: nada a desenhar até alguém acordar o laço
     if (moving) wake()
   }
@@ -42,9 +52,11 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     if (!frame) frame = requestAnimationFrame(loop)
   }
 
-  function go(next: Piece[], milliseconds: number) {
+  function go(next: Piece[], milliseconds: number, look: { pile?: boolean; grains?: boolean } = {}) {
     from = to.length ? to : next
     to = next
+    pile = look.pile ?? false
+    grains = look.grains ?? false
     start = performance.now()
     duration = milliseconds
     root.dataset.settled = "false"
@@ -90,7 +102,108 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     for (const key of textures.keys()) if (!keep.has(key)) textures.delete(key)
   }
 
+  /* ---------- abertura: duna, palavra, primeira tela ---------- */
+
+  let skipped = false
+
+  function mark(value: string) {
+    if (root.dataset.shown !== value) root.dataset.shown = value
+  }
+
+  function wantsIntro() {
+    let seen = false
+    try {
+      seen = sessionStorage.getItem(INTRO_KEY) !== null
+      sessionStorage.setItem(INTRO_KEY, "1")
+    } catch {}
+    // rolagem restaurada pelo navegador também conta como já ter visto
+    return shouldPlayIntro({ mode: "sand", hash: location.hash, seen: seen || window.scrollY > 10 })
+  }
+
+  function openWithWord(id: ProjectId, index: number) {
+    const mine = ++ticket
+    opening = "word"
+    openingTarget = { id, index }
+    skipped = false
+    root.dataset.intro = "playing"
+    // o next/font dá nomes próprios às fontes; o canvas precisa do nome real já carregado
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-brand").trim()
+    load(id, index).catch(() => {})
+    document.fonts
+      .load(`600 236px ${family}`)
+      .catch(() => [])
+      .then(() => {
+        if (mine !== ticket || opening !== "word") return
+        const word = engine!.texture("word", drawWord(brandWord, family))
+        go([{ texture: word, frame: flat(word) }], 2100, { pile: true, grains: true })
+        timer = window.setTimeout(() => reveal(2100), 2900)
+      })
+  }
+
+  /** Da palavra para a primeira tela. */
+  async function reveal(milliseconds: number) {
+    const mine = ticket
+    const { id, index } = openingTarget!
+    try {
+      const texture = await load(id, index)
+      if (mine !== ticket) return
+      opening = "screen"
+      keys = [`${id}:${index}`]
+      go([{ texture, frame: flat(texture) }], milliseconds)
+      mark(`${id}:${index}:flat`)
+    } catch {
+      if (mine !== ticket) return
+      document.getElementById(id)!.dataset.failed = "true"
+      go([], 1)
+      mark(`${id}:${index}:failed`)
+      finishOpening(false)
+    }
+  }
+
+  function finishOpening(demo: boolean) {
+    const { id } = openingTarget!
+    opening = null
+    root.dataset.intro = "done"
+    current = id
+    surround(id)
+    if (demo) timer = window.setTimeout(demonstrate, 2500)
+  }
+
+  /** Roda, tecla, toque, clique ou rolagem levam direto à tela. */
+  function skip() {
+    if (!opening || skipped) return
+    skipped = true
+    window.clearTimeout(timer)
+    if (opening === "word") return void reveal(600)
+    // já a caminho da tela: só encurta o que falta
+    const now = performance.now()
+    const progress = Math.min(1, (now - start) / duration)
+    duration = 600
+    start = now - progress * duration
+    wake()
+  }
+
+  /** Uma varrida automática, só para mostrar que a tela é areia. */
+  function demonstrate() {
+    let step = 0
+    swipe = window.setInterval(() => {
+      if (step > 34 || !to.length) return window.clearInterval(swipe)
+      const { origin, axisX, axisY } = to[0].frame()
+      engine!.touch(origin[0] + axisX[0] * (0.15 + step / 48), origin[1] + axisY[1] * (0.55 + Math.sin(step / 5) * 0.18), 0.9)
+      wake()
+      step++
+    }, 24)
+  }
+
   function show(id: ProjectId, index: number) {
+    window.clearInterval(swipe)
+    if (!current && !opening && wantsIntro()) return openWithWord(id, index)
+    if (opening) {
+      // quem escolheu outra coisa não espera a abertura
+      opening = null
+      current = openingTarget!.id
+    }
+    root.dataset.intro = "done"
     const mine = ++ticket
     const same = current === id
     const first = current === null
@@ -105,14 +218,14 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
           section.removeAttribute("data-failed")
           keys = [keys.at(-1) ?? key, key]
           go([{ texture, frame: flat(texture) }], first ? 1 : same ? 1200 : 1700)
-          root.dataset.shown = `${key}:flat`
+          mark(`${key}:flat`)
         } catch {
           if (mine !== ticket) return
           // sem textura: o palco fica vazio e a seção mostra a imagem comum
           section.dataset.failed = "true"
           keys = []
           go([], 1)
-          root.dataset.shown = `${key}:failed`
+          mark(`${key}:failed`)
         }
         current = id
         surround(id)
@@ -124,6 +237,9 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
   function reset() {
     ticket++
     window.clearTimeout(timer)
+    window.clearInterval(swipe)
+    opening = null
+    root.dataset.intro = "done"
     from = []
     to = []
     keys = []
@@ -153,6 +269,8 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
   })
   visibility.observe(root)
   window.addEventListener("pointermove", brush, { passive: true })
+  const skippers = ["wheel", "keydown", "pointerdown", "touchstart", "scroll"] as const
+  for (const type of skippers) window.addEventListener(type, skip, { passive: true })
   window.addEventListener("resize", decide)
   document.addEventListener("visibilitychange", wake)
   reduced.addEventListener("change", decide)
@@ -167,6 +285,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
       resize.disconnect()
       visibility.disconnect()
       window.removeEventListener("pointermove", brush)
+      for (const type of skippers) window.removeEventListener(type, skip)
       window.removeEventListener("resize", decide)
       document.removeEventListener("visibilitychange", wake)
       reduced.removeEventListener("change", decide)

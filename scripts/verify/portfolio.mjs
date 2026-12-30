@@ -312,6 +312,38 @@ check("celular: a tela continua à vista enquanto o texto rola", async ({ open }
   assert.ok(light > 80, `a tela sumiu (${light.toFixed(0)})`)
 })
 
+const intro = (page, state, timeout = 15_000) =>
+  page.waitForSelector(`[data-stage][data-intro="${state}"]`, { timeout })
+
+check("abertura roda uma vez por sessão", async ({ open }) => {
+  const page = await open()
+  await intro(page, "playing")
+  assert.ok(await page.locator("#tavvi h2").isVisible(), "o texto espera a abertura")
+  await page.waitForTimeout(1800)
+  const box = await page.locator("#tavvi .screen").boundingBox()
+  const word = await brightness(page, { x: box.x, y: box.y + box.height * 0.35, width: box.width, height: box.height * 0.3 })
+  assert.ok(word > 30, `a palavra não se formou (${word.toFixed(0)})`)
+  await intro(page, "done")
+  await shown(page, "tavvi:0:flat")
+  await page.reload({ waitUntil: "networkidle" })
+  await shown(page, "tavvi:0:flat")
+  assert.equal(await page.locator("[data-stage]").getAttribute("data-intro"), "done")
+})
+
+check("qualquer tecla pula a abertura", async ({ open }) => {
+  const page = await open()
+  await intro(page, "playing")
+  await page.keyboard.press("Shift")
+  await intro(page, "done", 900)
+  await shown(page, "tavvi:0:flat")
+})
+
+check("link direto pula a abertura", async ({ open }) => {
+  const page = await open({}, "/#suite")
+  await shown(page, "suite:0:flat")
+  assert.equal(await page.locator("[data-stage]").getAttribute("data-intro"), "done")
+})
+
 const listening = (host) =>
   new Promise((done) => {
     const socket = net.connect({ host, port: PORT })
