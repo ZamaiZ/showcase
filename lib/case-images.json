@@ -1,0 +1,222 @@
+{
+  "tavvi/cardapio": {
+    "src": "/cases/web/tavvi/cardapio.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "tavvi/gestao": {
+    "src": "/cases/web/tavvi/gestao.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "tavvi/estoque": {
+    "src": "/cases/web/tavvi/estoque.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "tavvi/fidelidade": {
+    "src": "/cases/web/tavvi/fidelidade.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "tavvi/celular": {
+    "src": "/cases/web/tavvi/celular.webp",
+    "width": 420,
+    "height": 909
+  },
+  "tavvi/original-painel": {
+    "src": "/cases/web/tavvi/original-painel.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "tavvi/original-cardapio": {
+    "src": "/cases/web/tavvi/original-cardapio.webp",
+    "width": 262,
+    "height": 565
+  },
+  "tavvi/original-identificadores": {
+    "src": "/cases/web/tavvi/original-identificadores.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "quarto/porta": {
+    "src": "/cases/web/quarto/porta.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "quarto/cinema": {
+    "src": "/cases/web/quarto/cinema.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "quarto/cima": {
+    "src": "/cases/web/quarto/cima.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "quarto/edicao": {
+    "src": "/cases/web/quarto/edicao.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "quarto/celular": {
+    "src": "/cases/web/quarto/celular.webp",
+    "width": 420,
+    "height": 909
+  },
+  "ozma/musculos": {
+    "src": "/cases/web/ozma/musculos.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "ozma/hoje": {
+    "src": "/cases/web/ozma/hoje.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "ozma/refeicoes": {
+    "src": "/cases/web/ozma/refeicoes.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "ozma/escuro": {
+    "src": "/cases/web/ozma/escuro.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "ozma/celular": {
+    "src": "/cases/web/ozma/celular.webp",
+    "width": 420,
+    "height": 909
+  },
+  "casamento/envelope": {
+    "src": "/cases/web/casamento/envelope.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "casamento/confirmacao": {
+    "src": "/cases/web/casamento/confirmacao.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "casamento/lista": {
+    "src": "/cases/web/casamento/lista.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "casamento/painel": {
+    "src": "/cases/web/casamento/painel.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "casamento/celular": {
+    "src": "/cases/web/casamento/celular.webp",
+    "width": 420,
+    "height": 909
+  },
+  "wishlist/visao": {
+    "src": "/cases/web/wishlist/visao.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "wishlist/desejos": {
+    "src": "/cases/web/wishlist/desejos.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "wishlist/item": {
+    "src": "/cases/web/wishlist/item.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "wishlist/celular": {
+    "src": "/cases/web/wishlist/celular.webp",
+    "width": 420,
+    "height": 909
+  },
+  "robo/painel": {
+    "src": "/cases/web/robo/painel.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "robo/ao-vivo": {
+    "src": "/cases/web/robo/ao-vivo.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "robo/execucao": {
+    "src": "/cases/web/robo/execucao.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "robo/logs": {
+    "src": "/cases/web/robo/logs.webp",
+    "width": 1280,
+    "height": 800
+  },
+  "robo/celular": {
+    "src": "/cases/web/robo/celular.webp",
+    "width": 420,
+    "height": 909
+  },
+  "suite/crm": {
+    "src": "/cases/web/suite/crm.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "suite/seo": {
+    "src": "/cases/web/suite/seo.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "suite/prospeccao": {
+    "src": "/cases/web/suite/prospeccao.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "suite/sondagem": {
+    "src": "/cases/web/suite/sondagem.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "suite/briefing": {
+    "src": "/cases/web/suite/briefing.webp",
+    "width": 1280,
+    "height": 2175
+  },
+  "suite/seo-backlink": {
+    "src": "/cases/web/suite/seo-backlink.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "ehfi/descoberta": {
+    "src": "/cases/web/ehfi/descoberta.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "ehfi/agenda": {
+    "src": "/cases/web/ehfi/agenda.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "ehfi/cadastro": {
+    "src": "/cases/web/ehfi/cadastro.webp",
+    "width": 1280,
+    "height": 722
+  },
+  "petshop/vendas": {
+    "src": "/cases/web/petshop/vendas.webp",
+    "width": 1280,
+    "height": 611
+  },
+  "petshop/estoque": {
+    "src": "/cases/web/petshop/estoque.webp",
+    "width": 1280,
+    "height": 610
+  },
+  "petshop/agenda": {
+    "src": "/cases/web/petshop/agenda.webp",
+    "width": 1280,
+    "height": 608
+  }
+}

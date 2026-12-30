@@ -22,7 +22,8 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"tests/**/*.test.mts\""
+    "test": "node --test \"tests/**/*.test.mts\"",
+    "cases:optimize": "node scripts/optimize-cases.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
