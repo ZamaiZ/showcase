@@ -344,6 +344,67 @@ check("link direto pula a abertura", async ({ open }) => {
   assert.equal(await page.locator("[data-stage]").getAttribute("data-intro"), "done")
 })
 
+const callouts = (page) => page.locator(".callouts li").filter({ visible: true })
+const settled = (page) => page.waitForSelector('[data-stage][data-settled="true"]')
+/** Entra na página já sem a abertura no caminho. */
+const ready = async (page) => {
+  await page.keyboard.press("Shift")
+  await intro(page, "done")
+  await shown(page, "tavvi:0:flat")
+}
+
+check("camadas em areia", async ({ open }) => {
+  const page = await open()
+  await ready(page)
+  await button(page, "tavvi", "Ver por dentro").click()
+  await shown(page, "tavvi:0:inside")
+  await settled(page)
+  assert.equal(await callouts(page).count(), 4)
+  const texts = await callouts(page).allInnerTexts()
+  assert.match(texts[0], /Interface/i)
+  assert.match(texts[3], /Entrega/i)
+  assert.equal(await page.locator(".callouts").getAttribute("aria-hidden"), "true")
+  // no computador a lista fica só para o leitor de tela
+  assert.equal(await page.locator("#tavvi .layers").evaluate((list) => list.getBoundingClientRect().width), 1)
+  await page.keyboard.press("Escape")
+  await shown(page, "tavvi:0:flat")
+  assert.equal(await callouts(page).count(), 0)
+})
+
+check("modo segue entre projetos", async ({ open }) => {
+  const page = await open()
+  await ready(page)
+  await button(page, "tavvi", "Ver por dentro").click()
+  await shown(page, "tavvi:0:inside")
+  await goTo(page, "quarto")
+  await shown(page, "quarto:0:inside")
+  await settled(page)
+  assert.match((await callouts(page).allInnerTexts())[1], /Cena/i)
+})
+
+check("camadas no celular", async ({ open }) => {
+  const page = await open({ viewport: PHONE })
+  await ready(page)
+  await button(page, "tavvi", "Ver por dentro").click()
+  await shown(page, "tavvi:0:inside")
+  assert.equal(await callouts(page).count(), 0)
+  assert.equal(await page.locator("#tavvi .layers li").filter({ visible: true }).count(), 4)
+  assert.ok(await page.locator("#tavvi .layers").evaluate((list) => list.getBoundingClientRect().width > 200))
+})
+
+check("redimensionar por dentro", async ({ open }) => {
+  const page = await open()
+  await ready(page)
+  await button(page, "tavvi", "Ver por dentro").click()
+  await shown(page, "tavvi:0:inside")
+  await page.setViewportSize(PHONE)
+  await page.waitForTimeout(600)
+  assert.equal(await page.locator("#tavvi").getAttribute("data-inside"), "true")
+  assert.equal(await page.locator("[data-stage]").getAttribute("data-shown"), "tavvi:0:inside")
+  assert.equal(await callouts(page).count(), 0)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0)
+})
+
 const listening = (host) =>
   new Promise((done) => {
     const socket = net.connect({ host, port: PORT })

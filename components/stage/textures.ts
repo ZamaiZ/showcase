@@ -1,4 +1,5 @@
 // Imagens que viram textura: carregadas sob demanda e compostas num canvas.
+import type { Layer } from "@/lib/portfolio-data"
 
 const images = new Map<string, Promise<HTMLImageElement>>()
 
@@ -66,5 +67,59 @@ export function drawWord(text: string, family: string) {
   context.textBaseline = "middle"
   context.font = `600 236px ${family}`
   context.fillText(text, 640, 260, 1240)
+  return canvas
+}
+
+/** Uma camada do "ver por dentro", do tamanho da tela: nome em cima, um bloco por item embaixo. */
+export function drawLayer({
+  aspect,
+  number,
+  layer,
+  accent,
+  fonts,
+}: {
+  aspect: number
+  number: 2 | 3 | 4
+  layer: Layer
+  accent: string
+  fonts: { mono: string; sans: string }
+}) {
+  const canvas = document.createElement("canvas")
+  canvas.width = 1280
+  canvas.height = Math.round(1280 / aspect)
+  const { width, height } = canvas
+  const context = canvas.getContext("2d")!
+  const box = (x: number, y: number, w: number, h: number, radius: number, fill: string, line: string, thickness: number) => {
+    context.beginPath()
+    context.roundRect(x, y, w, h, radius)
+    context.fillStyle = fill
+    context.fill()
+    context.strokeStyle = line
+    context.lineWidth = thickness
+    context.stroke()
+  }
+
+  box(4, 4, width - 8, height - 8, 26, "rgba(27, 22, 18, .95)", accent, 7)
+  context.fillStyle = "rgba(234, 219, 191, .16)"
+  for (let x = 48; x < width - 20; x += 40) for (let y = 48; y < height - 20; y += 40) context.fillRect(x, y, 4, 4)
+
+  context.fillStyle = accent
+  context.font = `500 56px ${fonts.mono}`
+  context.fillText(`0${number}  ${layer.name.toUpperCase()}`, 56, height * 0.61)
+
+  const space = 24
+  const block = (width - 112 - space * (layer.items.length - 1)) / layer.items.length
+  layer.items.forEach((item, index) => {
+    const x = 56 + index * (block + space)
+    // a segunda camada leva os blocos na cor do projeto
+    box(x, height * 0.66, block, height * 0.27, 14, number === 2 ? accent : "#3a3029", "rgba(234, 219, 191, .5)", 3)
+    context.fillStyle = number === 2 ? "#16110d" : "#f1e9dd"
+    context.font = `600 52px ${fonts.sans}`
+    context.textAlign = "center"
+    context.textBaseline = "middle"
+    context.fillText(item, x + block / 2, height * 0.795, block - 28)
+    context.textAlign = "left"
+    context.textBaseline = "alphabetic"
+  })
   return canvas
 }

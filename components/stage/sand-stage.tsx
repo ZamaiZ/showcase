@@ -1,28 +1,40 @@
 "use client"
 
 // Palco fixo atrás das seções. O React só diz o que mostrar; o desenho corre fora dele.
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import { useStage, type StageMode } from "@/components/portfolio/stage-context"
-import { projects, type ProjectId } from "@/lib/portfolio-data"
-import { flatFrame, isSmall, stageBox } from "@/lib/stage/geometry"
+import { layersOf, projects, type Layer, type ProjectId } from "@/lib/portfolio-data"
+import { flatFrame, isSmall, layerFrame, stageBox, type Frame } from "@/lib/stage/geometry"
 import { INTRO_KEY, shouldPlayIntro } from "@/lib/stage/intro"
 import { chooseMode } from "@/lib/stage/mode"
 import { brandWord } from "@/lib/site"
 
+import { Callouts } from "./callouts"
 import { createSandEngine, type Piece, type SandEngine, type Texture } from "./sand-engine"
-import { composeScreen, drawWord, loadImage } from "./textures"
+import { composeScreen, drawLayer, drawWord, loadImage } from "./textures"
 
 const SETTLE = 140 // espera a rolagem parar antes de formar o próximo projeto
 
-function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: (mode: StageMode) => void) {
+type Held = Piece & { key: string } // a chave diz que textura não pode ser solta
+type Legend = { name: string; layers: Layer[] }
+const projectOf = (id: ProjectId) => projects.find((project) => project.id === id)!
+
+function createPlayer(
+  root: HTMLDivElement,
+  canvas: HTMLCanvasElement,
+  setMode: (mode: StageMode) => void,
+  report: (legend: (Legend & { frames: Frame[] }) | null) => void
+) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
   const textures = new Map<string, Promise<Texture>>()
   let engine: SandEngine | null = null
   let lost = false
-  let from: Piece[] = []
-  let to: Piece[] = []
-  let keys: string[] = [] // texturas em cena: a de saída e a de chegada
+  let from: Held[] = []
+  let to: Held[] = []
+  let legend: Legend | null = null
+  let currentInside = false
+  let fonts: Promise<{ mono: string; sans: string }> | null = null
   let start = 0
   let duration = 1
   let frame = 0
@@ -40,6 +52,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     frame = 0
     if (!engine || lost || document.hidden || !onScreen) return
     const progress = Math.min(1, (now - start) / duration)
+    if (progress >= 1) from = to // chegou: as camadas de saída não se desenham mais
     const moving = engine.draw(now, { from, to, progress, pile, grains })
     if (progress >= 1) {
       root.dataset.settled = "true"
@@ -52,7 +65,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     if (!frame) frame = requestAnimationFrame(loop)
   }
 
-  function go(next: Piece[], milliseconds: number, look: { pile?: boolean; grains?: boolean } = {}) {
+  function go(next: Held[], milliseconds: number, look: { pile?: boolean; grains?: boolean } = {}) {
     from = to.length ? to : next
     to = next
     pile = look.pile ?? false
@@ -78,11 +91,56 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
   const flat = (texture: Texture) => () =>
     flatFrame(texture.aspect, stageBox(canvas.clientWidth, canvas.clientHeight, isSmall(window.innerWidth)))
 
+  const layered = (aspect: number, position: 0 | 1 | 2 | 3) => () => {
+    const small = isSmall(window.innerWidth)
+    return layerFrame(aspect, stageBox(canvas.clientWidth, canvas.clientHeight, small), position, small)
+  }
+
+  /** Legendas nas posições atuais das camadas. */
+  function announce() {
+    report(legend && to.length === 4 ? { ...legend, frames: to.map((piece) => piece.frame()) } : null)
+  }
+
+  function layerFonts() {
+    fonts ??= (async () => {
+      const style = getComputedStyle(document.documentElement)
+      const family = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback
+      const found = { mono: family("--font-mono", "monospace"), sans: family("--font-sans", "sans-serif") }
+      await Promise.all([
+        document.fonts.load(`500 56px ${found.mono}`),
+        document.fonts.load(`600 52px ${found.sans}`),
+      ]).catch(() => {})
+      return found
+    })()
+    return fonts
+  }
+
+  /** As peças de uma cena: a tela de frente, ou desmontada em quatro camadas. */
+  async function build(id: ProjectId, index: number, inside: boolean): Promise<Held[]> {
+    const key = `${id}:${index}`
+    const texture = await load(id, index)
+    if (!inside) return [{ key, texture, frame: flat(texture) }]
+    const project = projectOf(id)
+    const type = await layerFonts()
+    const [, ...below] = layersOf(project) // a camada de cima é a própria tela
+    const layers = below.map((layer, at) => {
+      const number = (at + 2) as 2 | 3 | 4
+      const name = `${key}:${number}`
+      const source = drawLayer({ aspect: texture.aspect, number, layer, accent: project.accent, fonts: type })
+      return { key: name, texture: engine!.texture(name, source) }
+    })
+    return [{ key, texture }, ...layers].map((piece, at) => ({
+      ...piece,
+      solid: true,
+      frame: layered(texture.aspect, at as 0 | 1 | 2 | 3),
+    }))
+  }
+
   function load(id: ProjectId, index: number) {
     const key = `${id}:${index}`
     let texture = textures.get(key)
     if (!texture) {
-      const { screen, phone } = projects.find((project) => project.id === id)!.shots[index]
+      const { screen, phone } = projectOf(id).shots[index]
       texture = Promise.all([loadImage(screen.src), phone ? loadImage(phone.src) : null]).then(
         ([image, device]) => engine!.texture(key, composeScreen(image, device))
       )
@@ -97,7 +155,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     const at = projects.findIndex((project) => project.id === id)
     const near = [projects[at - 1], projects[at + 1]].filter(Boolean)
     for (const project of near) load(project.id, 0).catch(() => {})
-    const keep = new Set([...keys, ...near.map((project) => `${project.id}:0`)])
+    const keep = new Set([...[...from, ...to].map((piece) => piece.key), ...near.map((project) => `${project.id}:0`)])
     engine?.release((key) => keep.has(key))
     for (const key of textures.keys()) if (!keep.has(key)) textures.delete(key)
   }
@@ -135,7 +193,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
       .then(() => {
         if (mine !== ticket || opening !== "word") return
         const word = engine!.texture("word", drawWord(brandWord, family))
-        go([{ texture: word, frame: flat(word) }], 2100, { pile: true, grains: true })
+        go([{ key: "word", texture: word, frame: flat(word) }], 2100, { pile: true, grains: true })
         timer = window.setTimeout(() => reveal(2100), 2900)
       })
   }
@@ -148,8 +206,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
       const texture = await load(id, index)
       if (mine !== ticket) return
       opening = "screen"
-      keys = [`${id}:${index}`]
-      go([{ texture, frame: flat(texture) }], milliseconds)
+      go([{ key: `${id}:${index}`, texture, frame: flat(texture) }], milliseconds)
       mark(`${id}:${index}:flat`)
     } catch {
       if (mine !== ticket) return
@@ -195,7 +252,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     }, 24)
   }
 
-  function show(id: ProjectId, index: number) {
+  function show(id: ProjectId, index: number, inside: boolean) {
     window.clearInterval(swipe)
     if (!current && !opening && wantsIntro()) return openWithWord(id, index)
     if (opening) {
@@ -207,27 +264,36 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     const mine = ++ticket
     const same = current === id
     const first = current === null
+    const turning = currentInside !== inside
     window.clearTimeout(timer)
+    // legendas antigas não ficam boiando sobre o que vem
+    if (!same || !inside) {
+      legend = null
+      announce()
+    }
     timer = window.setTimeout(
       async () => {
         const section = document.getElementById(id)!
         const key = `${id}:${index}`
+        const name = `${key}:${inside ? "inside" : "flat"}`
         try {
-          const texture = await load(id, index)
+          const pieces = await build(id, index, inside)
           if (mine !== ticket) return
           section.removeAttribute("data-failed")
-          keys = [keys.at(-1) ?? key, key]
-          go([{ texture, frame: flat(texture) }], first ? 1 : same ? 1200 : 1700)
-          mark(`${key}:flat`)
+          go(pieces, first ? 1 : !same ? 1700 : turning ? 1800 : 1200)
+          legend = inside ? { name, layers: layersOf(projectOf(id)) } : null
+          mark(name)
         } catch {
           if (mine !== ticket) return
           // sem textura: o palco fica vazio e a seção mostra a imagem comum
           section.dataset.failed = "true"
-          keys = []
           go([], 1)
+          legend = null
           mark(`${key}:failed`)
         }
         current = id
+        currentInside = inside
+        announce()
         surround(id)
       },
       first || same ? 0 : SETTLE
@@ -242,8 +308,10 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
     root.dataset.intro = "done"
     from = []
     to = []
-    keys = []
+    legend = null
     current = null
+    currentInside = false
+    announce()
     delete root.dataset.shown
   }
 
@@ -260,6 +328,7 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
 
   const resize = new ResizeObserver(() => {
     engine?.resize()
+    announce()
     wake()
   })
   resize.observe(canvas)
@@ -295,14 +364,15 @@ function createPlayer(root: HTMLDivElement, canvas: HTMLCanvasElement, setMode: 
 }
 
 export function SandStage() {
-  const { active, shot, mode, setMode } = useStage()
+  const { active, shot, mode, setMode, inside } = useStage()
   const index = shot(active)
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const player = useRef<ReturnType<typeof createPlayer>>(null)
+  const [legend, setLegend] = useState<(Legend & { frames: Frame[] }) | null>(null)
 
   useEffect(() => {
-    player.current = createPlayer(root.current!, canvas.current!, setMode)
+    player.current = createPlayer(root.current!, canvas.current!, setMode, setLegend)
     return () => {
       player.current?.dispose()
       player.current = null
@@ -310,9 +380,9 @@ export function SandStage() {
   }, [setMode])
 
   useEffect(() => {
-    if (mode === "sand") player.current?.show(active, index)
+    if (mode === "sand") player.current?.show(active, index, inside)
     else player.current?.reset()
-  }, [mode, active, index])
+  }, [mode, active, index, inside])
 
   return (
     <div
@@ -322,6 +392,7 @@ export function SandStage() {
       style={{ "--accent": projects.find((project) => project.id === active)!.accent } as React.CSSProperties}
     >
       <canvas ref={canvas} aria-hidden="true" />
+      {legend && <Callouts key={legend.name} layers={legend.layers} frames={legend.frames} />}
     </div>
   )
 }
