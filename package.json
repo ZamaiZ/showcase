@@ -12,9 +12,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "capture:wedding": "node scripts/capture/wedding.mjs",
+    "capture:wishlist": "node scripts/capture/wishlist.mjs",
+    "capture:tavvi": "node scripts/capture/tavvi.mjs",
+    "capture:tavvi-painel": "node scripts/capture/tavvi-local.mjs",
+    "capture:markinvest": "node scripts/capture/markinvest.mjs",
+    "capture:3d": "node scripts/capture/quarto3d.mjs",
+    "capture:ozma": "node scripts/capture/ozma.mjs",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/**/*.test.mts\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -51,6 +59,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.4",
+    "playwright-core": "^1.66.1",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",

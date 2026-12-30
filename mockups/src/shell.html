@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zamai · direções do portfólio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Unbounded:wght@300;600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>/*STYLE*/</style>
+</head>
+<body data-mode="a">
+<header class="bar">
+  <b class="mark">ZAMAI</b>
+  <nav class="modes" aria-label="Direção">
+    <button data-to="a"><span>A · Areia</span></button>
+    <button data-to="b"><span>B · Montagem</span></button>
+    <button data-to="c"><span>C · Órbita</span></button>
+  </nav>
+  <span class="count"></span>
+</header>
+
+<canvas id="gl"></canvas>
+<div class="grain"></div>
+
+<section class="view view-a" aria-label="Areia">
+  <div class="a-copy">
+    <p class="kind"></p>
+    <h1 class="title"></h1>
+    <p class="line"></p>
+    <p class="stack"></p>
+    <a class="live" target="_blank" rel="noreferrer">Abrir ao vivo ↗</a>
+  </div>
+  <div class="shots"></div>
+  <p class="hint">Passe o mouse sobre a tela: ela é feita de areia. Role para o próximo projeto.</p>
+  <div class="rail"></div>
+</section>
+
+<section class="view view-b" aria-label="Montagem">
+  <div class="b-head">
+    <p class="kind"></p>
+    <h1 class="title"></h1>
+    <p class="line"></p>
+  </div>
+  <div class="stage"><div class="rig"></div></div>
+  <ol class="legend"></ol>
+  <label class="explode"><span>Desmontar</span><input type="range" min="0" max="100" value="0" aria-label="Desmontar em camadas"></label>
+  <div class="shots"></div>
+  <div class="tray"></div>
+</section>
+
+<section class="view view-c" aria-label="Órbita">
+  <div class="c-center"><p>9 projetos em órbita</p></div>
+  <div class="c-copy">
+    <p class="kind"></p>
+    <h1 class="title"></h1>
+    <p class="line"></p>
+    <p class="stack"></p>
+    <div class="actions"><button class="enter">Entrar no mundo</button><a class="live" target="_blank" rel="noreferrer">Abrir ao vivo ↗</a></div>
+  </div>
+  <button class="back">← Voltar à órbita</button>
+  <div class="shots"></div>
+  <p class="hint">Arraste para girar. Clique num mundo para ele se abrir em tela.</p>
+</section>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>

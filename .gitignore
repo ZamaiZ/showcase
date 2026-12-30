@@ -37,3 +37,9 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# capturas em PNG (o site usa as cópias em public/cases/web)
+/captures/
+
+# mockups montados (embutem capturas)
+/mockups/*.html
