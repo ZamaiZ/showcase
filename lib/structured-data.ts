@@ -1,35 +1,25 @@
-import {
-  archiveProjects,
-  featuredProjects,
-  tavviVersions,
-} from "@/lib/portfolio-data"
-import { siteDescription, siteName, siteUrl } from "@/lib/site"
+import { archiveProjects, projects } from "./portfolio-data.ts"
+import { siteDescription, siteName, siteUrl } from "./site.ts"
 
-const projects = [
-  {
-    "@type": "SoftwareSourceCode",
-    name: "TAVVI",
-    description:
-      "Cardápio digital e ferramentas de operação para restaurantes, apresentados em duas versões.",
-    hasPart: tavviVersions.map((version) => ({
-      "@type": "SoftwareSourceCode",
-      name: version.label,
-      description: version.description,
-      codeRepository: version.repository,
-    })),
-  },
-  ...featuredProjects.map((project) => ({
-    "@type": "SoftwareSourceCode",
-    name: project.title,
-    description: project.description,
-    codeRepository: project.repository,
-  })),
-  ...archiveProjects.map((project) => ({
-    "@type": "SoftwareSourceCode",
-    name: project.title,
-    description: project.description,
-    codeRepository: project.repository,
-  })),
+const source = (name: string, description: string, repository: string | null) => ({
+  "@type": "SoftwareSourceCode",
+  name,
+  description,
+  ...(repository && { codeRepository: repository }),
+})
+
+const items = [
+  ...projects.map((project) => {
+    const versions = project.shots.filter((shot) => shot.repository)
+    return {
+      ...source(project.name, project.line, project.repository),
+      ...(project.live && { url: project.live }),
+      ...(versions.length > 0 && {
+        hasPart: versions.map((shot) => source(shot.label, project.line, shot.repository)),
+      }),
+    }
+  }),
+  ...archiveProjects.map((project) => source(project.title, project.description, project.repository)),
 ]
 
 export function getPortfolioStructuredData() {
@@ -62,8 +52,8 @@ export function getPortfolioStructuredData() {
         "@id": projectsId,
         name: "Projetos apresentados",
         itemListOrder: "https://schema.org/ItemListOrderAscending",
-        numberOfItems: projects.length,
-        itemListElement: projects.map((project, index) => ({
+        numberOfItems: items.length,
+        itemListElement: items.map((project, index) => ({
           "@type": "ListItem",
           position: index + 1,
           item: project,

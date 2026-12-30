@@ -1,15 +1,16 @@
-import type { Metadata } from "next"
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+import type { Metadata, Viewport } from "next"
+import { Instrument_Serif, Inter_Tight, JetBrains_Mono, Unbounded } from "next/font/google"
 
-import { ThemeProvider } from "@/components/theme-provider"
 import { siteDescription, siteName, siteUrl } from "@/lib/site"
 import { cn } from "@/lib/utils"
 
 import "./globals.css"
+import "./portfolio.css"
 
-const geistHeading = Geist({ subsets: ["latin"], variable: "--font-heading" })
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
-const fontMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
+const heading = Instrument_Serif({ weight: "400", subsets: ["latin"], variable: "--font-heading" })
+const brand = Unbounded({ subsets: ["latin"], variable: "--font-brand" })
+const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans" })
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
@@ -36,6 +37,11 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#0b0908",
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -44,18 +50,9 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        fontMono.variable,
-        "font-sans",
-        inter.variable,
-        geistHeading.variable,
-      )}
+      className={cn("dark antialiased", heading.variable, brand.variable, sans.variable, mono.variable)}
     >
-      <body className="min-h-svh">
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+      <body className="min-h-svh">{children}</body>
     </html>
   )
 }
