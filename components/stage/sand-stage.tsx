@@ -111,11 +111,13 @@ function createPlayer(
     setMode(chooseMode(input))
   }
 
+  const stacked = () => isSmall(window.innerWidth, window.innerHeight)
+
   const flat = (texture: Texture) => () =>
-    flatFrame(texture.aspect, stageBox(canvas.clientWidth, canvas.clientHeight, isSmall(window.innerWidth)))
+    flatFrame(texture.aspect, stageBox(canvas.clientWidth, canvas.clientHeight, stacked()))
 
   const layered = (aspect: number, position: 0 | 1 | 2 | 3) => () => {
-    const small = isSmall(window.innerWidth)
+    const small = stacked()
     return layerFrame(aspect, stageBox(canvas.clientWidth, canvas.clientHeight, small), position, small)
   }
 
@@ -361,7 +363,7 @@ function createPlayer(
   /** No celular a tela cobre a metade de cima: quem recebe o foco não pode ficar atrás dela. */
   function uncover(event: FocusEvent) {
     const target = event.target as HTMLElement
-    if (!isSmall(window.innerWidth) || region.dataset.mode !== "sand") return
+    if (!stacked() || region.dataset.mode !== "sand") return
     if (!target.closest(".project") || target.closest(".screen")) return
     requestAnimationFrame(() => {
       const hidden = root.clientHeight / 2 - 30 - target.getBoundingClientRect().top

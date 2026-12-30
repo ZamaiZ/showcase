@@ -4,10 +4,11 @@ export type Box = { x: number; y: number; width: number; height: number }
 /** Paralelogramo: canto de origem e os dois lados. */
 export type Frame = { origin: [number, number]; axisX: [number, number]; axisY: [number, number] }
 
-export const isSmall = (width: number) => width <= 820
+/** Tela empilhada: janela estreita ou em pé. O CSS usa o mesmo corte. */
+export const isSmall = (width: number, height: number) => width <= 820 || height >= width
 
 /** A área do palco; o CSS de `.screen` repete estes números. `small` vem da janela, que inclui a barra de rolagem. */
-export function stageBox(width: number, height: number, small = isSmall(width)): Box {
+export function stageBox(width: number, height: number, small = isSmall(width, height)): Box {
   return small
     ? { x: 12, y: 66, width: width - 24, height: height * 0.5 - 80 }
     : { x: width * 0.34, y: 76, width: width * 0.63, height: height - 236 }

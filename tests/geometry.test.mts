@@ -8,6 +8,7 @@ const sizes = [
   [1024, 768],
   [390, 844],
   [820, 1180],
+  [980, 1758],
 ]
 const fits = (box: Box, frame: Frame) =>
   corners(frame).every(
@@ -27,7 +28,7 @@ test("tela plana cabe no palco sem deformar", () => {
 test("quatro camadas cabem e descem em passos iguais", () => {
   for (const [w, h] of sizes) {
     const box = stageBox(w, h)
-    const frames = ([0, 1, 2, 3] as const).map((i) => layerFrame(1.57, box, i, isSmall(w)))
+    const frames = ([0, 1, 2, 3] as const).map((i) => layerFrame(1.57, box, i, isSmall(w, h)))
     for (const frame of frames) assert.ok(fits(box, frame), `${w}x${h}`)
     const steps = [1, 2, 3].map((i) => frames[i].origin[1] - frames[i - 1].origin[1])
     assert.ok(steps.every((step) => step > 0 && Math.abs(step - steps[0]) < 0.001))
@@ -44,6 +45,12 @@ test("modo estático em janela baixa, movimento reduzido ou sem WebGL2", () => {
 
 test("o palco segue o corte de 820 px da janela, não a largura do canvas", () => {
   // janela de 830 px com barra de rolagem: o CSS está no leiaute de computador
-  assert.equal(stageBox(813, 900, false).x, 813 * 0.34)
-  assert.equal(stageBox(813, 900).x, 12)
+  assert.equal(stageBox(813, 700, false).x, 813 * 0.34)
+  assert.equal(stageBox(813, 700).x, 12)
+})
+
+test("janela em pé usa o palco de celular, mesmo larga", () => {
+  assert.equal(isSmall(980, 1758), true)
+  assert.equal(isSmall(1440, 900), false)
+  assert.equal(stageBox(980, 1758).x, 12)
 })

@@ -28,7 +28,7 @@ export function ProjectScreen({ id, first }: { id: ProjectId; first: boolean }) 
           alt={screen.alt}
           width={screen.width}
           height={screen.height}
-          sizes="(max-width: 820px) 100vw, 60vw"
+          sizes="(max-width: 820px) 100vw, (orientation: portrait) 100vw, 60vw"
           loading={first ? "eager" : "lazy"}
           fetchPriority={first ? "high" : "auto"}
         />
@@ -39,7 +39,7 @@ export function ProjectScreen({ id, first }: { id: ProjectId; first: boolean }) 
             alt={phone.alt}
             width={phone.width}
             height={phone.height}
-            sizes="(max-width: 820px) 20vw, 12vw"
+            sizes="(max-width: 820px) 20vw, (orientation: portrait) 20vw, 12vw"
           />
         )}
         <button

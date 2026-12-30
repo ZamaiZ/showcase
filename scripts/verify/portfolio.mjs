@@ -12,6 +12,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url))
 const NAMES = ["Tavvi", "Quarto 3D", "Ozma", "Casamento", "Wishlist", "Robô de AP", "Suite Rankup", "EHFI", "Pet Shop"]
 const DESKTOP = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
+const TALL = { width: 980, height: 1758 } // celular em pé com "site para computador"
 
 const checks = []
 const check = (name, run) => checks.push({ name, run })
@@ -179,6 +180,8 @@ check("janela baixa sem sobreposição", async ({ open }) => {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0)
 })
 
+/** Para verificar o meio do caminho, como com o dedo ainda arrastando: sem o encaixe. */
+const dragging = (page) => page.addStyleTag({ content: "html { scroll-snap-type: none !important }" })
 const shown = (page, value) => page.waitForSelector(`[data-stage][data-shown="${value}"]`)
 const inMode = (page, mode) => page.waitForSelector(`#projects[data-mode="${mode}"]`)
 const opacity = (page, selector) => page.locator(selector).evaluate((item) => getComputedStyle(item).opacity)
@@ -300,6 +303,7 @@ check("sem erros no console", async ({ open }) => {
 
 check("celular: a tela continua à vista enquanto o texto rola", async ({ open }) => {
   const page = await open({ viewport: PHONE })
+  await dragging(page)
   await shown(page, "tavvi:0:flat")
   await page.waitForSelector('[data-stage][data-settled="true"]')
   await page.locator("#tavvi").getByRole("button", { name: "Ampliar imagem: Cardápio" }).click()
@@ -407,6 +411,7 @@ check("redimensionar por dentro", async ({ open }) => {
 
 check("celular: toque na tela presa não alcança o que passa por baixo", async ({ open }) => {
   const page = await open({ viewport: PHONE })
+  await dragging(page)
   await ready(page)
   const reached = await page.evaluate(async () => {
     const found = new Set()
@@ -428,6 +433,7 @@ check("celular: toque na tela presa não alcança o que passa por baixo", async 
 
 check("celular: foco pelo teclado fica à vista", async ({ open }) => {
   const page = await open({ viewport: PHONE })
+  await dragging(page)
   await ready(page)
   await page.evaluate(() => scrollTo({ top: innerHeight * 0.45, behavior: "instant" }))
   await page.waitForTimeout(300)
@@ -565,6 +571,53 @@ check("barra do navegador não troca o modo", async ({ open }) => {
   })
   await page.waitForTimeout(300)
   assert.equal(await page.locator("#projects").getAttribute("data-mode"), "sand")
+})
+
+check("sem vão: parado no celular há sempre um projeto escrito", async ({ open }) => {
+  const page = await open({ viewport: PHONE, hasTouch: true })
+  await ready(page)
+  const empty = []
+  for (let step = 1; step < 20; step++) {
+    const top = Math.round((PHONE.height * step) / 10)
+    await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top)
+    await page.waitForTimeout(200)
+    const titles = await page.locator(".project__title").evaluateAll(
+      (list) =>
+        list.filter((title) => {
+          const box = title.getBoundingClientRect()
+          return box.top >= innerHeight / 2 - 4 && box.bottom <= innerHeight - 62
+        }).length
+    )
+    if (!titles) empty.push(top)
+  }
+  assert.deepEqual(empty, [])
+})
+
+check("sem vão: o encaixe não prende o arquivo nem o rodapé", async ({ open }) => {
+  const page = await open({ viewport: PHONE, hasTouch: true })
+  await ready(page)
+  const rest = async (top) => {
+    await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top)
+    await page.waitForTimeout(300)
+    return page.evaluate(() => Math.round(scrollY))
+  }
+  const [inside, end] = await page.evaluate(() => [
+    Math.round(document.getElementById("archive").getBoundingClientRect().top + scrollY) + 150,
+    document.documentElement.scrollHeight - innerHeight,
+  ])
+  assert.equal(await rest(inside), inside, "não dá para parar no meio do arquivo")
+  assert.ok(Math.abs((await rest(end)) - end) < 2, "o rodapé não é alcançado")
+})
+
+check("sem vão: janela larga em pé empilha tela e texto", async ({ open }) => {
+  const page = await open({ viewport: TALL })
+  await ready(page)
+  const screen = await page.locator("#tavvi .screen").boundingBox()
+  const title = await page.locator("#tavvi .project__title").boundingBox()
+  assert.ok(screen.width > TALL.width * 0.9, `tela estreita: ${screen.width.toFixed(0)} px`)
+  assert.ok(title.y >= screen.y + screen.height, "o texto não está abaixo da tela")
+  const size = await page.locator("#tavvi .project__line").evaluate((item) => parseFloat(getComputedStyle(item).fontSize))
+  assert.ok(size >= TALL.width * 0.028, `texto miúdo para a largura: ${size.toFixed(0)} px`)
 })
 
 const listening = (host) =>

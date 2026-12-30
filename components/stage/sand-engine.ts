@@ -250,7 +250,7 @@ export function createSandEngine(canvas: HTMLCanvasElement, onLost: () => void):
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
-      const small = isSmall(window.innerWidth)
+      const small = isSmall(window.innerWidth, window.innerHeight)
       const count = Math.max(from.length, to.length)
       const cols = count > 1 ? (small ? 150 : 230) : small ? 210 : 340
       for (let i = count - 1; i >= 0; i--) {
